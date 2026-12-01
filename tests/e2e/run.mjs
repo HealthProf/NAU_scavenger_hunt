@@ -281,6 +281,20 @@ await step('GPS (mocked at Health and Learning Center) shows avatar', async () =
   await gp.waitForSelector('.me-marker');
   await gp.waitForSelector('#gps-status:has-text("GPS on")');
   await shot(gp, '13-gps');
+  // GPS stays on after a reload (browser still allows location).
+  await gp.reload();
+  await gp.goto(`${BASE}#/map`);
+  await gp.waitForSelector('.me-marker');
+  assert.equal(await gp.getAttribute('#gps-toggle', 'aria-pressed'), 'true');
+  // Turning it off is remembered across reloads too.
+  await gp.click('#gps-toggle');
+  assert.equal(await gp.getAttribute('#gps-toggle', 'aria-pressed'), 'false');
+  await gp.reload();
+  await gp.goto(`${BASE}#/map`);
+  await gp.waitForSelector('.pin');
+  await gp.waitForTimeout(800);
+  assert.equal(await gp.locator('.me-marker').count(), 0);
+  assert.equal(await gp.getAttribute('#gps-toggle', 'aria-pressed'), 'false');
   await ctx.close();
 });
 
@@ -298,8 +312,17 @@ await step('GPS denied shows guidance', async () => {
   await onboard(gp);
   await gp.goto(`${BASE}#/map`);
   await gp.click('#gps-toggle');
-  await gp.waitForSelector('#gps-status:has-text("denied")', { timeout: 15000 });
+  await gp.waitForSelector('#gps-status:has-text("Location is blocked")', { timeout: 15000 });
   assert.equal(await gp.getAttribute('#gps-toggle', 'aria-pressed'), 'false');
+  assert.ok(await gp.isVisible('#gps-retry'), 'Try again button');
+  await shot(gp, '14-gps-blocked');
+  // After the student allows location in settings, GPS turns on by itself (the
+  // browser reports the permission change) or via Try again.
+  await ctx.setGeolocation({ latitude: 35.1894, longitude: -111.6517, accuracy: 15 });
+  await ctx.grantPermissions(['geolocation']);
+  await gp.click('#gps-retry', { timeout: 2000 }).catch(() => {});
+  await gp.waitForSelector('.me-marker');
+  assert.equal(await gp.getAttribute('#gps-toggle', 'aria-pressed'), 'true');
   await ctx.close();
 });
 

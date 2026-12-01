@@ -12,7 +12,8 @@ export function defaultState() {
     avatar: { skin: 2, hairStyle: 1, hairColor: 1, shirt: 0, hat: 0 },
     found: {}, // { [locationId]: { at: ISO string, method: 'qr' | 'alt' } }
     altRoute: false,
-    gpsEnabled: false,
+    gpsEnabled: false, // student wants GPS on (resumes after reload if the browser still allows it)
+    gpsExplained: false,
     completedAt: null,
     pendingToken: null,
     seenProtectNote: false,
