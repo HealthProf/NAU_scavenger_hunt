@@ -15,6 +15,27 @@ export function gpsSupported() {
   return 'geolocation' in navigator && globalThis.isSecureContext !== false;
 }
 
+// 'granted' | 'denied' | 'prompt' | 'unknown' (Permissions API is best effort).
+export async function gpsPermission() {
+  try {
+    if (!navigator.permissions?.query) return 'unknown';
+    return (await navigator.permissions.query({ name: 'geolocation' })).state;
+  } catch {
+    return 'unknown';
+  }
+}
+
+// Calls cb(newState) when the user changes the site's location permission.
+export async function onGpsPermissionChange(cb) {
+  try {
+    if (!navigator.permissions?.query) return;
+    const status = await navigator.permissions.query({ name: 'geolocation' });
+    status.addEventListener('change', () => cb(status.state));
+  } catch {
+    /* not supported */
+  }
+}
+
 export function startGps(avatar, onStatus) {
   const map = getMap();
   if (!gpsSupported()) {
@@ -53,7 +74,7 @@ export function startGps(avatar, onStatus) {
     },
     (err) => {
       let text = 'Could not get your location. You can still use the map without GPS.';
-      if (err.code === 1) text = 'Location permission was denied. To use GPS, allow location for this site in your browser settings, then turn GPS on again. The map works fine without it.';
+      if (err.code === 1) text = 'Location is blocked for this site.';
       else if (err.code === 2) text = 'Your location is unavailable right now. Try again outdoors.';
       else if (err.code === 3) text = 'Finding your location is taking a while. Try again outdoors.';
       onStatus({ kind: 'error', text, code: err.code });

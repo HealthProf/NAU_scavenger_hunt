@@ -188,7 +188,7 @@ fieldset.opts legend { font-weight: 700; padding: 0; margin-bottom: 6px; }
 }
 .map-tools { position: absolute; z-index: 800; right: 12px; top: 12px; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
 .map-status {
-  position: absolute; z-index: 800; left: 12px; right: 12px; bottom: 12px; margin: 0;
+  position: absolute; z-index: 800; left: 12px; right: 12px; bottom: 12px; margin: 0; max-height: calc(100% - 84px); overflow: auto;
   background: #fff; border: 3px solid var(--ink); padding: 8px 12px; font-size: 15px; box-shadow: 3px 3px 0 var(--ink);
 }
 .map-missing { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; background: #5f9e4f; color: #fff; z-index: 500; }
@@ -259,3 +259,7 @@ summary { font-weight: 700; cursor: pointer; min-height: 32px; }
   h1 { font-size: 22px; }
   .hud-title { font-size: 13px; }
 }
+
+.map-status p { margin: 0 0 8px; }
+.map-status ol { margin: 0 0 8px; padding-left: 20px; }
+.map-status .btn-row { margin: 8px 0 0; }

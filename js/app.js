@@ -3,7 +3,7 @@ import * as S from './state.js';
 import { accessHash, tokenHash, completionCode, altUnlockCode, parseScan, normCode, formatToken } from './hash.js';
 import { OPTIONS, OPTION_LABELS, drawAvatar, randomAvatar } from './avatar.js';
 import { initMap, setPins, refreshSize } from './map.js';
-import { startGps, stopGps, centerOnMe, gpsSupported, updateAvatarIcon } from './geo.js';
+import { startGps, stopGps, centerOnMe, gpsSupported, updateAvatarIcon, gpsPermission, onGpsPermissionChange } from './geo.js';
 import { startScanner, stopScanner, cameraSupported } from './scanner.js';
 import { chestClosed, chestOpen, star } from './sprites.js';
 
@@ -442,11 +442,74 @@ function closeSheet() {
   if (sheetReturnFocus && document.contains(sheetReturnFocus)) sheetReturnFocus.focus();
 }
 
-function setGpsStatus({ kind, text }) {
+function setGpsStatus({ kind, text, html }) {
   const el = $('#gps-status');
-  el.hidden = !text;
-  el.textContent = text || '';
+  el.hidden = !text && !html;
+  if (html) el.innerHTML = html;
+  else el.textContent = text || '';
   el.dataset.kind = kind || '';
+}
+
+function gpsHelpHTML() {
+  const info = browserInfo();
+  const android = `<p><strong>Android (Chrome):</strong></p><ol class="tight">
+      <li>Tap the icon just left of the web address, then <strong>Permissions</strong> (or <strong>Site settings</strong>) and set <strong>Location</strong> to <strong>Allow</strong>. If Chrome stopped asking, choose <strong>Reset permissions</strong> there.</li>
+      <li>Make sure phone location is on: <strong>Settings &gt; Location &gt; Use location</strong>.</li>
+      <li>Make sure Chrome may use it: <strong>Settings &gt; Apps &gt; Chrome &gt; Permissions &gt; Location &gt; Allow</strong>.</li></ol>`;
+  const ios = `<p><strong>iPhone (Safari):</strong></p><ol class="tight">
+      <li><strong>Settings &gt; Privacy &amp; Security &gt; Location Services</strong> on, and <strong>Safari Websites</strong> set to <strong>While Using</strong>.</li>
+      <li>In Safari, open the page menu in the address bar, choose <strong>Website Settings</strong>, and set <strong>Location</strong> to <strong>Allow</strong> or <strong>Ask</strong>.</li></ol>`;
+  const steps = info.isAndroid ? android : info.isIOS ? ios : android + ios;
+  return `<p><strong>Location is blocked for this site</strong>, so GPS turned off.</p>
+    ${steps}
+    <p class="muted">Steps differ a little between phones. GPS is optional; the map and Quest Log work without it.</p>
+    <div class="btn-row"><button type="button" class="btn btn-small btn-primary" id="gps-retry">Try again</button><button type="button" class="btn btn-small" id="gps-help-close">Close</button></div>`;
+}
+
+function showGpsHelp() {
+  setGpsStatus({ kind: 'error', html: gpsHelpHTML() });
+  $('#gps-retry')?.addEventListener('click', () => turnGpsOn());
+  $('#gps-help-close')?.addEventListener('click', () => setGpsStatus({ text: '' }));
+}
+
+async function turnGpsOn({ auto = false } = {}) {
+  if (!gpsSupported() || gpsOn) return;
+  const perm = await gpsPermission();
+  if (perm === 'denied') {
+    if (!auto) showGpsHelp();
+    return;
+  }
+  if (!auto && !state.gpsExplained && !state.gpsEnabled) {
+    const ok = confirm('Turn on GPS?\n\nYour location is used only on this device to show your avatar on the map. It is never saved or sent anywhere. Your browser will ask for permission.');
+    if (!ok) return;
+  }
+  state.gpsExplained = true;
+  state.gpsEnabled = true;
+  save();
+  gpsOn = startGps(state.avatar, (s) => {
+    if (s.kind === 'error' && s.code === 1) {
+      gpsOn = false;
+      stopGps();
+      syncGpsButtons();
+      showGpsHelp();
+      return;
+    }
+    setGpsStatus(s);
+    if (s.kind === 'ok' && !state.kickoffChecks.gps) {
+      state.kickoffChecks.gps = true;
+      S.save(state);
+    }
+  });
+  syncGpsButtons();
+}
+
+function turnGpsOff() {
+  stopGps();
+  gpsOn = false;
+  state.gpsEnabled = false;
+  save();
+  setGpsStatus({ text: '' });
+  syncGpsButtons();
 }
 
 function wireGpsControls() {
@@ -455,37 +518,22 @@ function wireGpsControls() {
   if (!gpsSupported()) {
     toggle.disabled = true;
     toggle.textContent = 'GPS unavailable';
+    return;
   }
-  toggle.addEventListener('click', () => {
-    if (!gpsOn) {
-      if (!state.gpsEnabled) {
-        const ok = confirm('Turn on GPS?\n\nYour location is used only on this device to show your avatar on the map. It is never saved or sent anywhere. Your browser will ask for permission.');
-        if (!ok) return;
-        state.gpsEnabled = true;
-        save();
-      }
-      gpsOn = startGps(state.avatar, (s) => {
-        setGpsStatus(s);
-        if (s.kind === 'ok') {
-          state.kickoffChecks.gps = true;
-          S.save(state);
-        }
-        if (s.kind === 'error' && s.code === 1) {
-          gpsOn = false;
-          stopGps();
-          syncGpsButtons();
-        }
-      });
-    } else {
-      stopGps();
-      gpsOn = false;
-      setGpsStatus({ text: '' });
-    }
-    syncGpsButtons();
-  });
+  toggle.addEventListener('click', () => (gpsOn ? turnGpsOff() : turnGpsOn()));
   center.addEventListener('click', () => {
     if (!centerOnMe()) setGpsStatus({ kind: 'info', text: 'Still finding your location...' });
   });
+  // If the student fixes the permission in settings and comes back, start automatically.
+  onGpsPermissionChange((perm) => {
+    if (perm === 'granted' && state.gpsEnabled && !gpsOn) turnGpsOn({ auto: true });
+  });
+  // Resume GPS after a reload if the student had it on and the browser still allows it.
+  if (state.gpsEnabled) {
+    gpsPermission().then((perm) => {
+      if (perm === 'granted') turnGpsOn({ auto: true });
+    });
+  }
 }
 
 function syncGpsButtons() {
@@ -755,6 +803,9 @@ function renderMe() {
   $('#reset').addEventListener('click', () => {
     if (!confirm('Erase your name, avatar, and all progress from this device? This cannot be undone unless you saved a backup code.')) return;
     stopGps();
+    gpsOn = false;
+    syncGpsButtons();
+    setGpsStatus({ text: '' });
     S.reset();
     state = S.load();
     go('#/');
