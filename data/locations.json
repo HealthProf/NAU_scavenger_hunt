@@ -1,0 +1,503 @@
+{
+  "_note": "Resource facts researched on nau.edu on 2026-12-01. Confirm each with the office before printing signs. lat/lon are building centroids taken from OpenStreetMap (see tools/fetch-osm.mjs); tokenHash values are written by tools/make-qr.mjs.",
+  "buildings": [
+    {
+      "id": "b25",
+      "number": "25",
+      "name": "Health and Learning Center",
+      "address": "824 S San Francisco St",
+      "osmMatch": [
+        "Health and Learning Center",
+        "Health & Learning Center"
+      ],
+      "lat": 35.189385,
+      "lon": -111.651732,
+      "osmId": "way/199760932"
+    },
+    {
+      "id": "b28",
+      "number": "28",
+      "name": "Cline Library",
+      "address": "1001 S Knoles Dr",
+      "osmMatch": [
+        "Cline Library"
+      ],
+      "lat": 35.189792,
+      "lon": -111.657658,
+      "osmId": "way/170736318"
+    },
+    {
+      "id": "b30",
+      "number": "30",
+      "name": "University Union / Union Fieldhouse",
+      "address": "1050 S Knoles Dr",
+      "osmMatch": [
+        "University Union Fieldhouse"
+      ],
+      "lat": 35.189627,
+      "lon": -111.655891,
+      "osmId": "way/201053722"
+    },
+    {
+      "id": "b42",
+      "number": "42",
+      "name": "Sechrist Hall",
+      "address": "1200 S Beaver St",
+      "osmMatch": [
+        "Sechrist Hall",
+        "Sechrist"
+      ],
+      "lat": 35.186505,
+      "lon": -111.653572,
+      "osmId": "way/201853196"
+    },
+    {
+      "id": "b60",
+      "number": "60",
+      "name": "Student Academic Services",
+      "address": "1100 S Beaver St",
+      "osmMatch": [
+        "Student and Academic Services (SAS)",
+        "Student and Academic Services"
+      ],
+      "lat": 35.187629,
+      "lon": -111.654177,
+      "osmId": "way/1007714912"
+    },
+    {
+      "id": "b14",
+      "number": "14",
+      "name": "Center for Native American and Indigenous Futures",
+      "address": "810 S Knoles Dr",
+      "osmMatch": [
+        "Native American Cultural Center",
+        "Center for Native American and Indigenous Futures"
+      ],
+      "lat": 35.190669,
+      "lon": -111.656733,
+      "osmId": "way/200562044"
+    }
+  ],
+  "locations": [
+    {
+      "id": "start",
+      "kind": "kickoff",
+      "name": "Stop 0: Class Kickoff",
+      "category": "kickoff",
+      "buildingId": null,
+      "room": "Your HS-200 classroom",
+      "floor": "",
+      "directions": "Scan the code your instructor projects in class.",
+      "summary": "Your first find! Scanning this in class starts your quest and walks you through a quick setup check so your progress stays safe.",
+      "services": [],
+      "whyItMatters": "Setting up correctly now prevents lost progress later.",
+      "website": "",
+      "phone": "",
+      "altQuestion": {
+        "prompt": "Where does your Resource Quest progress get saved?",
+        "choices": [
+          "Only in this browser on this device",
+          "In Canvas",
+          "On an NAU server"
+        ],
+        "answerIndex": 0
+      },
+      "sources": [],
+      "verifiedOn": "2026-12-01",
+      "needsVerification": false,
+      "tokenHash": "6419b7102c850389b23c09a44a9b69d839aea960b38d1694917576b0b7151ebb"
+    },
+    {
+      "id": "chs",
+      "kind": "resource",
+      "name": "Campus Health Services",
+      "category": "health",
+      "buildingId": "b25",
+      "room": "Medical/urgent care: 1st floor. Billing/administration: 2nd floor.",
+      "floor": "1",
+      "directions": "Health and Learning Center (Building 25), 824 S San Francisco St.",
+      "summary": "NAU's on-campus clinic for students. Campus Health Services includes medical care, NAU Counseling Services, and Health Promotion, all in the Health and Learning Center.",
+      "services": [
+        "Medical visits and same-day care",
+        "NAU Counseling Services (mental health support; ask about 'Let's Talk' drop-in chats)",
+        "Jacks Care 24/7: free crisis and mental health support for all NAU students",
+        "Health Promotion: workshops and events on mental, sexual, and overall health"
+      ],
+      "whyItMatters": "Knowing where to get care before you are sick or stressed makes it much easier to actually go when you need it.",
+      "website": "https://in.nau.edu/campus-health-services/",
+      "phone": "928-523-2131",
+      "altQuestion": {
+        "prompt": "Which NAU service offers free crisis and mental health support to all students, 24/7?",
+        "choices": [
+          "Jacks Care 24/7",
+          "Career Development",
+          "Student Service Center"
+        ],
+        "answerIndex": 0
+      },
+      "sources": [
+        "https://in.nau.edu/campus-health-services/",
+        "https://in.nau.edu/campus-health-services/same-day/",
+        "https://in.nau.edu/campus-health-services/campus-health-services/jacks-care-24-7/",
+        "https://in.nau.edu/campus-health-services/health-promotion/"
+      ],
+      "verifiedOn": "2026-12-01",
+      "needsVerification": true,
+      "verificationNote": "Confirm which door/desk the sign should go on (main CHS entrance suggested).",
+      "tokenHash": "d8cd474afff183730b0de906f802efbe2dfa7a5a28e68e889d1c5b2ee525b2ae"
+    },
+    {
+      "id": "rec",
+      "kind": "resource",
+      "name": "Campus Recreation (Rec Center)",
+      "category": "health",
+      "buildingId": "b25",
+      "room": "Recreation Center inside the Health and Learning Center",
+      "floor": "",
+      "directions": "Health and Learning Center (Building 25). Parking: HLC lot (P7A) or San Francisco garage (P96B).",
+      "summary": "NAU's student recreation center, inside the Health and Learning Center: fitness, wellness, and recreation programs.",
+      "services": [
+        "Fitness and wellness facilities",
+        "Recreation programs and activities"
+      ],
+      "whyItMatters": "Regular physical activity is linked to lower stress and better mood, which helps with everything else.",
+      "website": "https://in.nau.edu/campus-recreation/hours-location/",
+      "phone": "928-523-1733",
+      "altQuestion": {
+        "prompt": "Which building is the NAU Recreation Center in?",
+        "choices": [
+          "Health and Learning Center",
+          "Cline Library",
+          "Student Academic Services"
+        ],
+        "answerIndex": 0
+      },
+      "sources": [
+        "https://in.nau.edu/campus-recreation/hours-location/"
+      ],
+      "verifiedOn": "2026-12-01",
+      "needsVerification": true,
+      "verificationNote": "Confirm sign placement with Campus Recreation front desk.",
+      "tokenHash": "501af57af15862f5ede9b3d76293323f1dcd8538b8ddbd677412281007541a51"
+    },
+    {
+      "id": "dr",
+      "kind": "resource",
+      "name": "Disability Resources",
+      "category": "academic",
+      "buildingId": "b25",
+      "room": "Room 2050",
+      "floor": "2",
+      "directions": "Health and Learning Center (Building 25), Room 2050.",
+      "summary": "Works with students who have disabilities to arrange accommodations, such as testing accommodations.",
+      "services": [
+        "Academic accommodations",
+        "Testing accommodations in a distraction-reduced space",
+        "Housing accommodation process"
+      ],
+      "whyItMatters": "Accommodations are not automatic: students have to connect with Disability Resources to start the process.",
+      "website": "https://in.nau.edu/disability-resources/",
+      "phone": "928-523-8773",
+      "altQuestion": {
+        "prompt": "In which room of the Health and Learning Center is Disability Resources?",
+        "choices": [
+          "Room 2050",
+          "Room 104",
+          "Room 242"
+        ],
+        "answerIndex": 0
+      },
+      "sources": [
+        "https://in.nau.edu/disability-resources/",
+        "https://directory.nau.edu/departments?id=20550"
+      ],
+      "verifiedOn": "2026-12-01",
+      "needsVerification": false,
+      "tokenHash": "976eafefda66bc851e45db361676ff0b8df6109911a2115758267886d2ed3fea"
+    },
+    {
+      "id": "lwc",
+      "kind": "resource",
+      "name": "Lumberjack Writing Center",
+      "category": "academic",
+      "buildingId": "b28",
+      "room": "Room 240",
+      "floor": "2",
+      "directions": "Cline Library, 2nd floor, Room 240.",
+      "summary": "Free writing support for every NAU student, at any stage of writing, from understanding an assignment to organizing a draft and citing sources.",
+      "services": [
+        "One-on-one appointments (in person or online, booked through WCOnline with your NAU ID)",
+        "Drop-in help during fall and spring semesters",
+        "Workshops",
+        "Help with citation styles, thesis statements, organization, and interpreting assignments"
+      ],
+      "whyItMatters": "Talking through a draft with a trained reader is one of the fastest ways to improve a paper. Note: they coach you; they do not copyedit for you.",
+      "website": "https://in.nau.edu/lumberjack-writing-center/",
+      "phone": "928-523-7745",
+      "altQuestion": {
+        "prompt": "At what stage of writing can you visit the Lumberjack Writing Center?",
+        "choices": [
+          "Any stage, from brainstorming to final draft",
+          "Only after a paper is graded",
+          "Only for graduate theses"
+        ],
+        "answerIndex": 0
+      },
+      "sources": [
+        "https://in.nau.edu/lumberjack-writing-center/hours-location/",
+        "https://in.nau.edu/lumberjack-writing-center/frequently-asked-questions/",
+        "https://in.nau.edu/lumberjack-writing-center/general-appointments/"
+      ],
+      "verifiedOn": "2026-12-01",
+      "needsVerification": false,
+      "tokenHash": "e74fb266bb9ae6a4c62bd595b7e36e8643629727b4225e37ced58e342b403207"
+    },
+    {
+      "id": "asc",
+      "kind": "resource",
+      "name": "Academic Success Centers (Tutoring)",
+      "category": "academic",
+      "buildingId": "b30",
+      "room": "Room 252",
+      "floor": "2",
+      "directions": "Union Fieldhouse (Building 30), Room 252. A second location is in the du Bois Center, Room 140 (south campus).",
+      "summary": "Free tutoring and academic coaching for NAU students: one-on-one, drop-in, and online.",
+      "services": [
+        "Free one-on-one and drop-in tutoring",
+        "Online tutoring",
+        "Peer academic coaching and study resources"
+      ],
+      "whyItMatters": "Tutoring is not only for students who are struggling. Going early, before an exam crunch, gives you more options.",
+      "website": "https://in.nau.edu/academic-success-centers/",
+      "phone": "928-523-5524",
+      "altQuestion": {
+        "prompt": "How much does tutoring at the Academic Success Centers cost NAU students?",
+        "choices": [
+          "It is free",
+          "$20 per session",
+          "It is only available with a referral"
+        ],
+        "answerIndex": 0
+      },
+      "sources": [
+        "https://in.nau.edu/academic-success-centers/",
+        "https://in.nau.edu/academic-success-centers/faculty/"
+      ],
+      "verifiedOn": "2026-12-01",
+      "needsVerification": false,
+      "tokenHash": "eb8006bae33c8030c72569227c1fc5ff6194255b17d727c81a6fe425609fecbe"
+    },
+    {
+      "id": "dos",
+      "kind": "resource",
+      "name": "Dean of Students",
+      "category": "basic-needs",
+      "buildingId": "b30",
+      "room": "Room 104",
+      "floor": "1",
+      "directions": "University Union (Building 30), Room 104.",
+      "summary": "A starting point when you are not sure where to go: the Dean of Students office supports students through personal, academic, and life challenges and oversees the CARE Center.",
+      "services": [
+        "Help navigating difficult situations and university policies",
+        "Lumberjack CARE Center (case management, basic needs)",
+        "NAU Student Handbook and student conduct information"
+      ],
+      "whyItMatters": "If something outside class is getting in the way of school, this office can connect you to the right help.",
+      "website": "https://in.nau.edu/dean-of-students/",
+      "phone": "928-523-5181",
+      "altQuestion": {
+        "prompt": "Which building is the Dean of Students office in?",
+        "choices": [
+          "University Union (Building 30)",
+          "Cline Library (Building 28)",
+          "Sechrist Hall (Building 42)"
+        ],
+        "answerIndex": 0
+      },
+      "sources": [
+        "https://in.nau.edu/dean-of-students/",
+        "https://in.nau.edu/unions-and-student-activities/university-union/"
+      ],
+      "verifiedOn": "2026-12-01",
+      "needsVerification": false,
+      "tokenHash": "f545abe3184d421f66ebf767155b3ed726efbf795f74cec357b636bfa4c16b26"
+    },
+    {
+      "id": "care",
+      "kind": "resource",
+      "name": "Louie's Cupboard (Lumberjack CARE Center)",
+      "category": "basic-needs",
+      "buildingId": "b42",
+      "room": "CARE Center, Sechrist Hall (Sechrist Annex), Room 2",
+      "floor": "",
+      "directions": "Sechrist Hall (Building 42), 1200 S Beaver St.",
+      "summary": "NAU's food pantry for students, housed in the Lumberjack CARE Center. Grab-and-go food bags are available on weekdays.",
+      "services": [
+        "Grab-and-go food bags, Monday to Friday, 8 a.m. to 5 p.m.",
+        "Regular food distributions",
+        "Connection to other basic-needs support through the CARE Center"
+      ],
+      "whyItMatters": "Food insecurity is common among college students and is linked to poorer health and academic outcomes. Using the pantry is a normal, practical choice.",
+      "website": "https://in.nau.edu/dean-of-students/louies-cupboard/",
+      "phone": "928-523-5181",
+      "altQuestion": {
+        "prompt": "What do you need to bring to pick up a grab-and-go bag from Louie's Cupboard?",
+        "choices": [
+          "Your NAU ID (plus the Grab and Go Bag form)",
+          "Proof of income",
+          "A referral from a professor"
+        ],
+        "answerIndex": 0
+      },
+      "sources": [
+        "https://in.nau.edu/dean-of-students/louies-cupboard/",
+        "https://in.nau.edu/news/louies-cupboard-partnership/",
+        "https://events.nau.edu/event/louies-cupboard-food-distribution-19/"
+      ],
+      "verifiedOn": "2026-12-01",
+      "needsVerification": true,
+      "verificationNote": "NAU sources conflict on the exact location (Sechrist Hall/Annex vs. older University Union listings). Confirm with the CARE Center before printing.",
+      "tokenHash": "187fae318d039045b357bda2943c4b21cb5c1cb2342884b25aa411ee2c86f323"
+    },
+    {
+      "id": "ssc",
+      "kind": "resource",
+      "name": "Student Service Center (One Stop)",
+      "category": "basic-needs",
+      "buildingId": "b60",
+      "room": "Room 103, 1st floor, next to the Bookstore",
+      "floor": "1",
+      "directions": "Student Academic Services (Building 60), 1100 S Beaver St, Room 103.",
+      "summary": "NAU's one-stop shop for registrar, financial aid, student accounts (billing), and residency questions.",
+      "services": [
+        "Financial aid questions",
+        "Student account and billing questions",
+        "Registrar (enrollment, transcripts) and residency questions"
+      ],
+      "whyItMatters": "Financial and registration issues are common reasons students stop out. Fixing them early, in person, is often fastest.",
+      "website": "https://in.nau.edu/student-service-center",
+      "phone": "928-523-9501",
+      "altQuestion": {
+        "prompt": "Which of these can the Student Service Center help you with?",
+        "choices": [
+          "Financial aid and student account questions",
+          "Medical appointments",
+          "Writing feedback"
+        ],
+        "answerIndex": 0
+      },
+      "sources": [
+        "https://in.nau.edu/student-service-center"
+      ],
+      "verifiedOn": "2026-12-01",
+      "needsVerification": true,
+      "verificationNote": "Source page may be older; confirm hours and room.",
+      "tokenHash": "1421808a1cc655ff045e164f5a347e7e8f8fa529803422a045f0e4038d9e73ef"
+    },
+    {
+      "id": "career",
+      "kind": "resource",
+      "name": "Career Development",
+      "category": "career-belonging",
+      "buildingId": "b30",
+      "room": "Room 242, 2nd floor (above the Fieldhouse)",
+      "floor": "2",
+      "directions": "University Union Fieldhouse (Building 30), Room 242.",
+      "summary": "Helps students explore majors and careers, build resumes, prepare for interviews, and find internships and jobs.",
+      "services": [
+        "Career and major exploration",
+        "Resume and interview help",
+        "Job, internship, and career fair connections"
+      ],
+      "whyItMatters": "Health careers often require experience before graduation (volunteering, shadowing, internships). Starting early widens your options.",
+      "website": "https://in.nau.edu/career/",
+      "phone": "928-523-1087",
+      "altQuestion": {
+        "prompt": "Where is NAU Career Development located?",
+        "choices": [
+          "Room 242, Union Fieldhouse",
+          "Room 2050, Health and Learning Center",
+          "Room 103, Student Academic Services"
+        ],
+        "answerIndex": 0
+      },
+      "sources": [
+        "https://in.nau.edu/career/",
+        "https://in.nau.edu/career/the-nau-career-compass-december-2024/"
+      ],
+      "verifiedOn": "2026-12-01",
+      "needsVerification": false,
+      "tokenHash": "fd9a2018bc96aad4dd1df9767286d9e570775a516f7f0ff785797190113ef646"
+    },
+    {
+      "id": "cnaif",
+      "kind": "resource",
+      "name": "Center for Native American and Indigenous Futures",
+      "category": "career-belonging",
+      "buildingId": "b14",
+      "room": "Building 14",
+      "floor": "",
+      "directions": "Building 14, 810 S Knoles Dr, across from Cline Library. Formerly the Native American Cultural Center (renamed Fall 2025).",
+      "summary": "A gathering place and support hub for Native American and Indigenous students, home to Indigenous student success programs.",
+      "services": [
+        "Indigenous student success programs and support",
+        "Study and gathering spaces",
+        "Cultural events"
+      ],
+      "whyItMatters": "A sense of belonging is linked to students staying in school. Knowing community spaces exist helps you and your classmates find their people.",
+      "website": "https://in.nau.edu/indigenous/center-native-american-indigenous-futures/",
+      "phone": "",
+      "altQuestion": {
+        "prompt": "What was the Center for Native American and Indigenous Futures called before Fall 2025?",
+        "choices": [
+          "Native American Cultural Center",
+          "Gateway Student Success Center",
+          "University Union"
+        ],
+        "answerIndex": 0
+      },
+      "sources": [
+        "https://in.nau.edu/indigenous/center-native-american-indigenous-futures/",
+        "https://www.nau.edu/NA-Cultural-Center/"
+      ],
+      "verifiedOn": "2026-12-01",
+      "needsVerification": true,
+      "verificationNote": "Confirm current program names and the best entrance for the sign.",
+      "tokenHash": "f7a8d23614080bcc371ddba0d4a753b88c799ca6430a6d3c30e686dd2f2031f9"
+    },
+    {
+      "id": "vets",
+      "kind": "resource",
+      "name": "Veteran Success Center",
+      "category": "career-belonging",
+      "buildingId": "b30",
+      "room": "Room 138",
+      "floor": "1",
+      "directions": "NAU Fieldhouse (Building 30), Room 138. Open 8 a.m. to 5 p.m., Monday to Friday (summer hours vary).",
+      "summary": "Support for veterans, service members, and military-connected students, run by NAU Veteran and Military Services.",
+      "services": [
+        "Help with military education benefits",
+        "Orientation and transition support"
+      ],
+      "whyItMatters": "Military-connected students navigate benefits and transitions most students never see; this is their home base.",
+      "website": "https://in.nau.edu/veteran-and-military-services/",
+      "phone": "928-523-8387",
+      "altQuestion": {
+        "prompt": "Who can the Veteran Success Center help?",
+        "choices": [
+          "Veterans, service members, and military-connected students",
+          "Only students in ROTC",
+          "Only graduate students"
+        ],
+        "answerIndex": 0
+      },
+      "sources": [
+        "https://in.nau.edu/veteran-and-military-services/contact-information/",
+        "https://in.nau.edu/veteran-and-military-services/veteran-success-centers/"
+      ],
+      "verifiedOn": "2026-12-01",
+      "needsVerification": false,
+      "tokenHash": "41a23a599a226b10bca7362aab0229eb9bbde61c3bb844f3790f1829ec6e6d71"
+    }
+  ]
+}

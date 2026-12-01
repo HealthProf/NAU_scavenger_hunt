@@ -1,0 +1,20 @@
+{
+  "courseName": "HS-200",
+  "term": "Faculty Trial",
+  "baseUrl": "https://healthprof.github.io/NAU_scavenger_hunt/",
+  "accessCodeHash": "547bf616221f687e808198dea6a44201792c34bc4cbedfc93f239f019667c820",
+  "instructorCodeHash": "cf54bf3a68321b34789c66f98840529e72448391e36cd40e30489797eb2d9cfd",
+  "salts": {
+    "access": "CWJ94QNQ7JQVMV6W",
+    "token": "2XA3YCEDX0YKMY5T",
+    "completion": "PE7KABK3EY6RFSB2",
+    "alt": "7M30YTAAXZ2RB68H"
+  },
+  "required": [
+    "start",
+    "chs",
+    "lwc",
+    "asc"
+  ],
+  "mapMeta": "data/map-meta.json"
+}
