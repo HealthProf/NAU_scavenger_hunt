@@ -2,7 +2,7 @@
 // after the first visit. Network-first so updates arrive whenever online;
 // falls back to the cached copy if the network is slow (> 4 s) or offline.
 // Caches only this site's own files. Bump VERSION when files change.
-const VERSION = 'rq-v2';
+const VERSION = 'rq-v3';
 const SHELL = [
   './',
   'index.html',

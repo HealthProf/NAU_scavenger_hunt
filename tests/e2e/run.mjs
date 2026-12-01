@@ -303,6 +303,33 @@ await step('GPS denied shows guidance', async () => {
   await ctx.close();
 });
 
+await step('bottom buttons clear the menu bar on Android (normal and tall system bar)', async () => {
+  const android = { ...devices['Pixel 7'], deviceScaleFactor: 1 };
+  delete android.defaultBrowserType;
+  const ctx = await browser.newContext(android);
+  const ap = await ctx.newPage();
+  ap.on('pageerror', (e) => consoleErrors.push(String(e)));
+  ap.on('dialog', (d) => d.accept());
+  await onboard(ap);
+  const screens = ['#/info/chs', '#/info/care', `#/found/chs`, '#/setup-check', '#/me', '#/log', '#/backup'];
+  for (const tallBar of [false, true]) {
+    for (const h of screens) {
+      await ap.goto(`${BASE}${h}`);
+      await ap.waitForSelector('main .btn');
+      if (tallBar) await ap.addStyleTag({ content: ':root { --nav-h: 112px !important; }' });
+      const r = await ap.evaluate(() => {
+        window.scrollTo(0, document.documentElement.scrollHeight);
+        const btns = [...document.querySelectorAll('main .btn')];
+        const last = btns[btns.length - 1].getBoundingClientRect();
+        const nav = document.querySelector('#nav').getBoundingClientRect();
+        return { last: Math.round(last.bottom), nav: Math.round(nav.top) };
+      });
+      assert.ok(r.last <= r.nav, `${h}${tallBar ? ' (tall bar)' : ''}: last button bottom ${r.last} > menu top ${r.nav}`);
+    }
+  }
+  await ctx.close();
+});
+
 await step('no uncaught page errors', async () => {
   assert.deepEqual(consoleErrors, []);
 });
