@@ -23,8 +23,9 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html, body { height: 100%; }
+html { min-height: 100%; scroll-padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px); }
 body {
+  min-height: 100%;
   margin: 0;
   background: var(--paper);
   color: var(--ink);
@@ -33,7 +34,8 @@ body {
   line-height: 1.5;
   -webkit-text-size-adjust: 100%;
 }
-body.has-nav { padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); }
+/* Clearance for the fixed bottom menu. It sits on main (not body) so it always adds scroll space after the content. */
+body.has-nav main { padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 32px); }
 
 .pixel, h1, h2 { font-family: 'Press Start 2P', ui-monospace, monospace; font-weight: 400; letter-spacing: 0.02em; }
 h1 { font-size: 18px; line-height: 1.6; margin: 0 0 16px; color: var(--blue); }
