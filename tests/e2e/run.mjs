@@ -182,6 +182,11 @@ await step('map shows one pin per building and opens a sheet', async () => {
 });
 
 let backup;
+await step('Me screen shows the app version', async () => {
+  await page.goto(`${BASE}#/me`);
+  assert.match(await page.textContent('#app-version'), /App version \d{4}-\d{2}-\d{2}/);
+});
+
 await step('backup code export', async () => {
   await page.goto(`${BASE}#/backup`);
   backup = await page.inputValue('#backup-code');
@@ -298,6 +303,30 @@ await step('GPS (mocked at Health and Learning Center) shows avatar', async () =
   await ctx.close();
 });
 
+await step('GPS falls back to normal accuracy when high accuracy fails', async () => {
+  const { ctx, page: gp } = await newPage({ geolocation: { latitude: 35.1894, longitude: -111.6517, accuracy: 40 }, permissions: ['geolocation'] });
+  // Simulate a phone whose high-accuracy GPS times out and that has no cached fix.
+  await gp.addInitScript(() => {
+    const geo = navigator.geolocation;
+    const realWatch = geo.watchPosition.bind(geo);
+    geo.getCurrentPosition = (ok, err) => setTimeout(() => err && err({ code: 3, message: 'Timeout expired' }), 50);
+    geo.watchPosition = (ok, err, opts) => {
+      if (opts && opts.enableHighAccuracy) {
+        setTimeout(() => err({ code: 3, message: 'Timeout expired' }), 100);
+        return 9999;
+      }
+      return realWatch(ok, err, opts);
+    };
+  });
+  await onboard(gp);
+  await gp.goto(`${BASE}#/map`);
+  await gp.waitForSelector('.pin');
+  await gp.click('#gps-toggle');
+  await gp.waitForSelector('.me-marker');
+  assert.equal(await gp.getAttribute('#gps-toggle', 'aria-pressed'), 'true');
+  await ctx.close();
+});
+
 await step('GPS off-campus says off the map', async () => {
   const { ctx, page: gp } = await newPage({ geolocation: { latitude: 35.25, longitude: -111.6, accuracy: 10 }, permissions: ['geolocation'] });
   await onboard(gp);
@@ -315,6 +344,7 @@ await step('GPS denied shows guidance', async () => {
   await gp.waitForSelector('#gps-status:has-text("Location is blocked")', { timeout: 15000 });
   assert.equal(await gp.getAttribute('#gps-toggle', 'aria-pressed'), 'false');
   assert.ok(await gp.isVisible('#gps-retry'), 'Try again button');
+  assert.match(await gp.textContent('#gps-status'), /App version \d{4}-\d{2}-\d{2}/);
   await shot(gp, '14-gps-blocked');
   // After the student allows location in settings, GPS turns on by itself (the
   // browser reports the permission change) or via Try again.

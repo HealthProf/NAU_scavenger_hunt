@@ -2,7 +2,7 @@
 // after the first visit. Network-first so updates arrive whenever online;
 // falls back to the cached copy if the network is slow (> 4 s) or offline.
 // Caches only this site's own files. Bump VERSION when files change.
-const VERSION = 'rq-v4';
+const VERSION = 'rq-v5';
 const SHELL = [
   './',
   'index.html',
@@ -46,7 +46,10 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     (async () => {
       const cache = await caches.open(VERSION);
-      const network = fetch(req).then((res) => {
+      // Revalidate app files with the server (skip the 10-minute HTTP cache)
+      // so a new version shows up right away. Map tiles can use the HTTP cache.
+      const isTile = url.pathname.includes('/assets/tiles/');
+      const network = fetch(isTile ? req : new Request(url.href, { cache: 'no-cache', credentials: 'same-origin' })).then((res) => {
         if (res && res.ok) cache.put(req, res.clone());
         return res;
       });
