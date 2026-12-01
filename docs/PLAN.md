@@ -14,12 +14,18 @@ Decisions already made with the instructor:
 - Trial: QR signs at 3-4 real resource locations; `required` list in config lets the trial complete with only those.
 - On scan: celebratory "Item found!" screen with key facts.
 
+## Status at plan revision (2026-12-01)
+Built but not yet committed (all files untracked on branch `claude/affectionate-bell-a42avf`): `index.html`, `instructor.html`, `css/style.css`, `js/{app,state,hash,avatar,map,geo,scanner,sprites}.js`, `sw.js`, `manifest.webmanifest`, `data/{config,locations,map-meta}.json`, `data/osm/campus.geojson`, `assets/{map.png,icons,fonts}`, `vendor/{leaflet,jsqr}`, `tools/{vendor,fetch-osm,render-map,make-qr,set-codes,make-icons}.mjs`, `tests/unit/*.test.mjs` (17 passing), `tests/e2e/run.mjs`. Trial codes are set (access `HS200-TRIAL`; instructor code is in the scratchpad file `instructor-code.txt`; `required` = start, chs, lwc, asc). `print/` (signs, kickoff slide, raw tokens) is generated and gitignored.
+- Map data source changed: `overpass-api.de` resets connections from this cloud network, so `tools/fetch-osm.mjs` uses the official OSM API (`api.openstreetmap.org/api/0.6/map`), which the owner approved.
+- The e2e run was killed by a worker restart after 3 steps. Its screenshots exposed one bug: `.hud`/`.nav` set `display`, which overrides the `hidden` attribute, so the HUD and nav show on the gate/setup screens. Fix: add `[hidden] { display: none !important; }` to `css/style.css`.
+- Deviation from the original spec: on iPhone, a Home Screen web app keeps storage separate from Safari, so "Add to Home Screen" is optional in the kickoff checklist and the "Protect your progress" text says to open the quest every few days and save a backup code, instead of telling students to add it to the Home Screen.
+
 ## Non-goals
 No server, accounts, analytics, or gradebook integration. No real security: access code, completion code, and alt code are deterrents a determined student with dev tools can bypass. This is stated in the README and instructor docs. No official NAU logos.
 
 ## Architecture
 - **Static site, vanilla ES modules, no runtime build step.** Single maintainer; nothing to rot. Rejected: React/Vite (adds build/deploy step for no gain).
-- **Leaflet 1.9.4 (vendored)** with a single `L.imageOverlay` of the generated pixel map, no tile server, `maxBounds` set, CSS `image-rendering: pixelated`. Gives pinch-zoom, markers, keyboard support for free. Map PNG is rendered in Web Mercator so overlay and GPS align exactly. Rejected: hand-rolled canvas pan/zoom.
+- **Leaflet 1.9.4 (vendored)** showing our own pre-rendered pixel-art tiles (`assets/tiles/{z}/{x}/{y}.png`, standard Web Mercator XYZ scheme, served from the same GitHub Pages site, so no third-party tile server). `maxBounds` set, CSS `image-rendering: pixelated`. Gives pinch-zoom, markers, keyboard support for free; standard tiles mean GPS aligns exactly. Rejected: hand-rolled canvas pan/zoom. (The first build used a single `L.imageOverlay` PNG at 2.5 m/px; it is replaced by the tile set described in "Map art v2" below.)
 - **jsQR 1.4.0 (vendored)** for in-app scanning via `getUserMedia`; use native `BarcodeDetector` when present.
 - **Zero third-party runtime requests** (fonts self-hosted from `@fontsource/press-start-2p`, OFL) so the privacy statement is true.
 - **Build-time Node tools** (`tools/`, Node 22, dev deps only: `qrcode`, `pngjs`, `osmtogeojson`, `@fontsource/press-start-2p`, `playwright`, `@axe-core/playwright`).
@@ -36,8 +42,8 @@ js/geo.js        opt-in watchPosition, avatar marker, accuracy ring, off-map han
 js/avatar.js     layered 16x16 pixel sprite renderer + editor
 js/scanner.js    camera scan + manual code entry
 js/complete.js   completion card, verification code, alt-route flow
-data/config.json, data/locations.json, data/map-meta.json
-assets/map.png, assets/fonts/, assets/sprites/
+data/config.json, data/locations.json, data/map-meta.json, data/map-labels.json, data/osm/campus.geojson
+assets/tiles/{z}/{x}/{y}.png, assets/fonts/, assets/icon*.{svg,png}
 vendor/leaflet/, vendor/jsQR.js
 tools/fetch-osm.mjs, tools/render-map.mjs, tools/make-qr.mjs, tools/set-codes.mjs
 tests/unit/*.test.mjs (node:test), tests/e2e/*.spec.mjs (Playwright)
@@ -78,6 +84,26 @@ Plus one special stop, `start` ("Stop 0: Class Kickoff"): not tied to a campus b
 
 Excluded for now: Inclusion & Multicultural Services (current status uncertain), Gateway Student Success Center (advising; can add). Pin lat/lon come from OSM building centroids by building name/number. Alt-route questions are written only from facts on the cited pages.
 
+## Map art v2: 16-bit top-down adventure style (owner request)
+Goal: the map should feel like a 1990s top-down adventure/RPG overworld. All tiles, sprites, and the palette are original, defined as pixel grids in code. Nothing is copied from Nintendo or any other game (no tiles, characters, palettes, or logos), and there are no NAU logos. The owner chose: 16-bit look, building name signs, street name labels, and Flagstaff touches. A winter version was not chosen.
+
+**Output and scale.** `tools/render-map.mjs` is rewritten to paint one large canvas aligned to the z17 Web Mercator pixel grid (about 0.98 m per art pixel at Flagstaff, about 1,750 x 3,100 px for the current campus bbox), then cut it into 256 px tiles at z17 (about 100 tiles). z16 and z15 are built by 2x majority-color downsampling (about 35 tiles total). Leaflet `L.tileLayer` gets `minZoom 15`, `maxNativeZoom 17`, `maxZoom 19`, `bounds`; z18 and z19 are upscaled with pixelated CSS for chunky "zoomed-in game" pixels. `data/map-meta.json` gains `tiles {url, minZoom, maxNativeZoom, maxZoom}`. `assets/map.png` and the image-overlay code are removed. Tiles load lazily, and the service worker caches the ones a student has viewed. Budget: under 6 MB for all tiles.
+
+**Rendering passes** (reuse the existing polygon fill, Bresenham line, and projection helpers in `tools/render-map.mjs`; rasterize each OSM class to a mask first, then paint):
+1. **Ground:** 16x16 grass tiles in 4 variants (plain, tufts, small flowers, clover), picked by a position hash. The NAU campus polygon gets a slightly brighter lawn variant.
+2. **Water, sports fields, parking, plazas:** water with a 1px dark shoreline and highlight dashes; pitches with striped turf and white boundary lines; parking with asphalt and white stall lines; pedestrian plazas (`highway=pedestrian` areas) with a brick-paver pattern.
+3. **Roads and paths:** asphalt with a 1px curb edge, and dashed center lines on major roads; sandy paths with darker edge pixels found by edge detection on the path mask (gives a hand-drawn autotile look without authoring 47 blob tiles); rail as ties plus rails.
+4. **Buildings in 3/4 view:** take the footprint mask M; wall height h = `building:levels` x 3 px, clamped to 6-14 (default 8). Roof = M shifted up by h; visible wall = (M extruded upward through h) minus roof. Campus buildings get red-brick walls with mortar lines, window rows every 4 px, and a door near the middle of the longest south-facing wall. Other buildings get stucco walls. Roofs use a small set of colors (slate, teal, terracotta) chosen by hash, with a light top edge and a dark lower edge. All buildings get a 1px dark outline and a soft drop shadow to the southeast. The building base stays on the true footprint, so GPS and pins line up.
+5. **Resource buildings:** gold roof trim plus a small original banner-flag sprite, so they stand out like "dungeon entrances."
+6. **Flagstaff touches:** an original ponderosa pine sprite (tall dark-green canopy with highlight clusters, brown trunk, shadow). Pines are placed at the 298 OSM `natural=tree` nodes, densely on a jittered grid inside wood/forest areas, and sparsely in campus lawns. They never go on paths, roads, or buildings, and are drawn sorted by y so overlaps look right. The Walkup Skydome (matched by OSM name) gets a shaded dome-roof treatment. Lumberjack Stadium is drawn as a striped field.
+7. **Palette:** one original table of about 32 colors in `render-map.mjs`.
+
+**Labels** (Leaflet layers, not baked into tiles, so text stays crisp):
+- **Building signs:** a wooden-sign plaque `divIcon` in the pixel font under each of the 6 resource-building pins, shown at zoom 16 and above. Marked `aria-hidden`, because the pin's aria-label already names the building.
+- **Street labels:** the fetch step writes `data/map-labels.json` (name, anchor lat/lon, rotation angle from the longest straight segment) for named roads in the bbox. That covers residential and larger roads, which includes Knoles, San Francisco, Beaver, McConnell, Riordan, Butler, and Milton. Labels are deduplicated to one per street per about 300 m and shown at zoom 16 and above as rotated outlined pixel text. Decorative and `aria-hidden`; the Quest Log stays the accessible equivalent.
+
+**Review loop:** `node tools/render-map.mjs --preview` writes a 3x crop of north campus to the scratchpad. I review it, then share Playwright phone screenshots at zoom 16, 17, and 18 with the owner before committing the tile set.
+
 ## UI specification (mobile-first, WCAG 2.1 AA)
 1. **Gate**: course access code field, privacy notice (exact text below), "Unlock". Wrong code: inline error, no lockout.
 2. **First run**: enter display name (used only on completion card) → avatar editor (skin 6, hair style 5, hair color 6, shirt 6, hat 4 incl. none; live preview; randomize).
@@ -106,9 +132,18 @@ Privacy notice text (gate + README): "Your name, avatar, progress, and location 
 5. **Completion, instructor page, alt route, backup code.** Done when: completion code validates on instructor page; alt code works only for the matching name.
 6. **PWA + polish**: manifest, versioned cache-first service worker for offline after first load; README instructor guide (setup, rotating codes, printing, placing signs, verifying submissions, limits). Done when all tests pass.
 
+## Remaining work, in order (phases 0-5 above are built; see Status)
+1. **CSS bug:** add `[hidden] { display: none !important; }` to `css/style.css`. Re-run `npm test` and the e2e suite (`INSTRUCTOR_CODE=... node tests/e2e/run.mjs --shots <scratchpad>/shots`) on the current single-image map to confirm the app flow, then review the screenshots.
+2. **Commit and push** the working prototype to `claude/affectionate-bell-a42avf` so nothing is lost if the container is reclaimed. Never commit `print/`.
+3. **Map art v2:** extend `tools/fetch-osm.mjs` to keep `natural=tree` points, `building:levels`, pedestrian areas, and road names, and to write `data/map-labels.json`. Rewrite `tools/render-map.mjs` (passes above, tile cutting, `--preview`). Update `js/map.js` (tile layer, building signs, street labels with zoom-based visibility) and `css/style.css` (pixelated tiles, sign and label styles). In `sw.js`, drop `assets/map.png` from the precache. Delete `assets/map.png`.
+   Done when: the preview crop and phone screenshots at z16/17/18 look like a coherent 16-bit overworld; pins sit on the correct buildings; GPS mock places the avatar on the Health and Learning Center; total tile size is under 6 MB.
+4. **E2E updates:** the map step checks that tiles loaded (`.leaflet-tile-loaded` count > 0), 6 pins, building signs present at z16+.
+5. **Phase 6 polish:** `README.md` instructor guide (setup, codes, rotating tokens, printing signs, kickoff runbook, verifying certificates, alternate route, limits, privacy statement, OSM attribution). Sync `docs/PLAN.md` with this plan.
+6. **Commit, push, and share** the screenshots, sign sheet, and kickoff slide with the owner (via the scratchpad, since `print/` is gitignored). Then the owner does the deployment steps below.
+
 ## Testing
 - Unit (`node --test`): hash/base32, normName, completion and alt codes, state migrate/export/import, lat/lon→pixel projection.
-- E2E (Playwright, Pixel 5 + iPhone 13 emulation, `--trace off`): unlock → kickoff scan → checklist → backup export/import restores progress in a fresh context → scan URL → found → complete → instructor verifies; mocked geolocation; GPS denied; axe-core scan with zero serious/critical violations.
+- E2E (`tests/e2e/run.mjs` drives the pre-installed Playwright library directly with iPhone 13 emulation and starts its own `http-server`): unlock → kickoff scan → checklist → backup export/import restores progress in a fresh context → scan URL → found → complete → instructor verifies; mocked geolocation; GPS denied; axe-core scan with zero serious/critical violations.
 - Manual (owner, before trial): iOS Safari and Android Chrome real devices: native camera QR scan, in-app scan, GPS outdoors, Add to Home Screen.
 
 ## Deployment (owner actions)
@@ -126,4 +161,4 @@ Privacy notice text (gate + README): "Your name, avatar, progress, and location 
 - Students without a smartphone use the alternate route.
 
 ## Verification
-`npm test` (unit), `npx playwright test --trace off` (e2e + axe), `npx http-server` local preview with mobile screenshots reviewed, then a live check on the Pages URL after deploy.
+`npm test` (unit), `npm run e2e` with `INSTRUCTOR_CODE` set (e2e + axe), `node tools/render-map.mjs --preview` plus phone screenshots at three zoom levels for the map art, then a live check on the Pages URL after deploy.

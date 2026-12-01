@@ -1,5 +1,10 @@
 {
-  "image": "assets/map.png",
+  "tiles": {
+    "url": "assets/tiles/{z}/{x}/{y}.png",
+    "minZoom": 15,
+    "maxNativeZoom": 17,
+    "maxZoom": 19
+  },
   "bounds": [
     [
       35.17,
@@ -10,9 +15,13 @@
       -111.6455
     ]
   ],
-  "width": 673,
-  "height": 1193,
-  "metersPerPixel": 2.5,
+  "initialView": {
+    "center": [
+      35.188935,
+      -111.654961
+    ],
+    "zoom": 16
+  },
   "initialBounds": [
     [
       35.18490499999999,
@@ -23,5 +32,6 @@
       -111.650132
     ]
   ],
+  "labels": "data/map-labels.json",
   "attribution": "Map data &copy; <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener noreferrer\">OpenStreetMap</a> contributors (ODbL)"
 }

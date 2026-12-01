@@ -164,9 +164,15 @@ await step('quest log lists all stops with text status', async () => {
 
 await step('map shows one pin per building and opens a sheet', async () => {
   await page.goto(`${BASE}#/map`);
-  await page.waitForSelector('.leaflet-marker-icon');
+  await page.waitForSelector('.leaflet-tile-loaded');
   await page.waitForTimeout(400);
-  assert.equal(await page.locator('.leaflet-marker-icon').count(), 6);
+  assert.equal(await page.locator('.pin').count(), 6);
+  assert.ok((await page.locator('.leaflet-tile-loaded').count()) > 0, 'tiles loaded');
+  assert.ok((await page.locator('.street-label').count()) > 0, 'street labels at z16');
+  assert.equal(await page.locator('.map-sign').count(), 0, 'signs hidden below z17');
+  await page.click('.leaflet-control-zoom-in');
+  await page.waitForSelector('.map-sign');
+  assert.equal(await page.locator('.map-sign').count(), 6);
   await shot(page, '09-map');
   await page.locator('.leaflet-marker-icon[aria-label^="Health and Learning Center"]').click();
   await page.waitForSelector('#sheet:not([hidden])');
@@ -270,7 +276,7 @@ await step('GPS (mocked at Health and Learning Center) shows avatar', async () =
   const { ctx, page: gp } = await newPage({ geolocation: { latitude: hlc.lat, longitude: hlc.lon, accuracy: 12 }, permissions: ['geolocation'] });
   await onboard(gp);
   await gp.goto(`${BASE}#/map`);
-  await gp.waitForSelector('.leaflet-marker-icon');
+  await gp.waitForSelector('.pin');
   await gp.click('#gps-toggle');
   await gp.waitForSelector('.me-marker');
   await gp.waitForSelector('#gps-status:has-text("GPS on")');

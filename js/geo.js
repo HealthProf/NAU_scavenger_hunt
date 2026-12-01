@@ -31,7 +31,7 @@ export function startGps(avatar, onStatus) {
       lastLatLng = [lat, lon];
       if (!map) return;
       if (!marker) {
-        marker = L.marker(lastLatLng, { icon, interactive: false, keyboard: false, zIndexOffset: 1000, alt: 'You are here' }).addTo(map);
+        marker = L.marker(lastLatLng, { icon, interactive: false, keyboard: false, zIndexOffset: 450, alt: 'You are here' }).addTo(map);
         ring = L.circle(lastLatLng, { radius: accuracy, color: '#003466', weight: 2, dashArray: '4 6', fillColor: '#ffc627', fillOpacity: 0.15, interactive: false }).addTo(map);
       } else {
         marker.setLatLng(lastLatLng);

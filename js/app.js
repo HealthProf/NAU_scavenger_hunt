@@ -21,6 +21,7 @@ const PRIVACY_TEXT =
 let config = null;
 let data = null;
 let mapMeta = null;
+let mapLabels = null;
 let locById = {};
 let buildingById = {};
 let state = S.load();
@@ -373,7 +374,7 @@ function renderMap() {
   document.title = 'Map | Resource Quest';
   setNav('map');
   if (!mapReady) {
-    initMap($('#map'), mapMeta);
+    initMap($('#map'), mapMeta, mapLabels);
     mapReady = true;
     wireGpsControls();
   }
@@ -971,6 +972,11 @@ async function boot() {
     mapMeta = await fetchJSON(config.mapMeta || 'data/map-meta.json');
   } catch {
     mapMeta = null;
+  }
+  try {
+    mapLabels = mapMeta?.labels ? await fetchJSON(mapMeta.labels) : null;
+  } catch {
+    mapLabels = null;
   }
   locById = Object.fromEntries(data.locations.map((l) => [l.id, l]));
   buildingById = Object.fromEntries(data.buildings.map((b) => [b.id, b]));

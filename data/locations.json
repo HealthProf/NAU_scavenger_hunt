@@ -12,7 +12,8 @@
       ],
       "lat": 35.189385,
       "lon": -111.651732,
-      "osmId": "way/199760932"
+      "osmId": "way/199760932",
+      "sign": "Health & Learning Ctr"
     },
     {
       "id": "b28",
@@ -24,7 +25,8 @@
       ],
       "lat": 35.189792,
       "lon": -111.657658,
-      "osmId": "way/170736318"
+      "osmId": "way/170736318",
+      "sign": "Cline Library"
     },
     {
       "id": "b30",
@@ -36,7 +38,8 @@
       ],
       "lat": 35.189627,
       "lon": -111.655891,
-      "osmId": "way/201053722"
+      "osmId": "way/201053722",
+      "sign": "University Union"
     },
     {
       "id": "b42",
@@ -49,7 +52,8 @@
       ],
       "lat": 35.186505,
       "lon": -111.653572,
-      "osmId": "way/201853196"
+      "osmId": "way/201853196",
+      "sign": "Sechrist Hall"
     },
     {
       "id": "b60",
@@ -62,7 +66,8 @@
       ],
       "lat": 35.187629,
       "lon": -111.654177,
-      "osmId": "way/1007714912"
+      "osmId": "way/1007714912",
+      "sign": "Student Academic Svcs"
     },
     {
       "id": "b14",
@@ -75,7 +80,8 @@
       ],
       "lat": 35.190669,
       "lon": -111.656733,
-      "osmId": "way/200562044"
+      "osmId": "way/200562044",
+      "sign": "Indigenous Futures Ctr"
     }
   ],
   "locations": [
