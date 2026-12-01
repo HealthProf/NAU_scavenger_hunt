@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Instructor tools | Resource Quest</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="app" tabindex="-1">
+    <div class="card dark"><h1>INSTRUCTOR<br>TOOLS</h1><p>Verify completion certificates and issue alternate-route codes. Nothing here is saved or sent anywhere.</p></div>
+
+    <form id="gate" class="card" novalidate>
+      <label for="icode">Instructor code</label>
+      <input id="icode" type="password" autocomplete="off" spellcheck="false">
+      <div id="gate-msg" role="alert"></div>
+      <div class="btn-row"><button class="btn btn-primary" type="submit">Open tools</button></div>
+    </form>
+
+    <div id="tools" hidden>
+      <form id="verify" class="card" novalidate>
+        <h2>Verify a certificate</h2>
+        <p>Enter the student's name exactly as shown on their screenshot and the 8-character verification code. Name spacing and capitalization don't matter.</p>
+        <label for="v-name">Student name</label>
+        <input id="v-name" type="text" autocomplete="off">
+        <label for="v-code">Verification code</label>
+        <input id="v-code" class="code-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <div id="v-msg" role="status"></div>
+        <div class="btn-row"><button class="btn btn-primary" type="submit">Check</button></div>
+        <p class="muted">Also confirm the screenshot shows this term (<span id="term"></span>) and looks unedited. Finish times are shown on the certificate but cannot be verified.</p>
+      </form>
+
+      <form id="alt" class="card" novalidate>
+        <h2>Alternate-route code</h2>
+        <p>For a student who cannot complete the campus route. The code only works with this exact name (spacing/capitalization ignored), so use the name they will enter (their Canvas name).</p>
+        <label for="a-name">Student name</label>
+        <input id="a-name" type="text" autocomplete="off">
+        <div id="a-msg" role="status"></div>
+        <div class="btn-row"><button class="btn btn-primary" type="submit">Generate code</button></div>
+      </form>
+
+      <div class="card">
+        <h2>Limits to keep in mind</h2>
+        <ul class="tight">
+          <li>There is no server. A student with web-development skills could compute codes or mark stops found. These codes deter casual misuse only.</li>
+          <li>QR photos can be shared. Rotate codes each semester with <code>node tools/make-qr.mjs</code>.</li>
+          <li>Required stops this term: <span id="req"></span>.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { accessHash, completionCode, altUnlockCode, normCode, normName } from './js/hash.js';
+    const $ = (s) => document.querySelector(s);
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    const config = await (await fetch('data/config.json', { cache: 'no-cache' })).json();
+    $('#term').textContent = `${config.courseName}, ${config.term}`;
+    $('#req').textContent = config.required.join(', ');
+
+    $('#gate').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if ((await accessHash(config.salts.access, $('#icode').value)) !== config.instructorCodeHash) {
+        $('#gate-msg').innerHTML = '<p class="error">Incorrect instructor code.</p>';
+        return;
+      }
+      $('#gate').hidden = true;
+      $('#tools').hidden = false;
+      $('#v-name').focus();
+    });
+
+    $('#verify').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = $('#v-name').value;
+      const code = normCode($('#v-code').value);
+      if (!normName(name) || code.length !== 8) {
+        $('#v-msg').innerHTML = '<p class="error">Enter a name and an 8-character code.</p>';
+        return;
+      }
+      const qr = normCode(await completionCode(config, name, 'qr'));
+      const alt = normCode(await completionCode(config, name, 'alt'));
+      if (code === qr) $('#v-msg').innerHTML = `<p class="success"><strong>Valid.</strong> ${esc(name)} completed the campus QR route.</p>`;
+      else if (code === alt) $('#v-msg').innerHTML = `<p class="success"><strong>Valid.</strong> ${esc(name)} completed the alternate route.</p>`;
+      else $('#v-msg').innerHTML = '<p class="error"><strong>No match.</strong> Check the name spelling against the screenshot (the code depends on the exact name the student entered) and the term.</p>';
+    });
+
+    $('#alt').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = $('#a-name').value;
+      if (!normName(name)) {
+        $('#a-msg').innerHTML = '<p class="error">Enter the student\'s name.</p>';
+        return;
+      }
+      const code = await altUnlockCode(config, name);
+      $('#a-msg').innerHTML = `<p class="success">Alternate-route code for <strong>${esc(name)}</strong>: <span class="vcode" style="font-size:22px">${esc(code)}</span></p><p class="muted">Student enters it under Me &gt; Alternate route code.</p>`;
+    });
+  </script>
+</body>
+</html>

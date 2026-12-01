@@ -1,0 +1,208 @@
+{
+ "streets": [
+  {
+   "name": "W Butler Ave",
+   "lat": 35.19459,
+   "lon": -111.653053,
+   "angle": 20
+  },
+  {
+   "name": "S Lone Tree Rd",
+   "lat": 35.171877,
+   "lon": -111.648227,
+   "angle": -90
+  },
+  {
+   "name": "S Lone Tree Rd",
+   "lat": 35.175043,
+   "lon": -111.648218,
+   "angle": -90
+  },
+  {
+   "name": "S Lone Tree Rd",
+   "lat": 35.178209,
+   "lon": -111.648237,
+   "angle": 89
+  },
+  {
+   "name": "Purple Heart Trail",
+   "lat": 35.171266,
+   "lon": -111.660718,
+   "angle": 11
+  },
+  {
+   "name": "Purple Heart Trail",
+   "lat": 35.172504,
+   "lon": -111.650635,
+   "angle": -18
+  },
+  {
+   "name": "Purple Heart Trail",
+   "lat": 35.173183,
+   "lon": -111.646893,
+   "angle": -31
+  },
+  {
+   "name": "S Lone Tree Rd",
+   "lat": 35.18524,
+   "lon": -111.647839,
+   "angle": -61
+  },
+  {
+   "name": "S Milton Rd",
+   "lat": 35.182685,
+   "lon": -111.661334,
+   "angle": 88
+  },
+  {
+   "name": "S Lone Tree Rd",
+   "lat": 35.182265,
+   "lon": -111.648262,
+   "angle": 89
+  },
+  {
+   "name": "E Pine Knoll Dr",
+   "lat": 35.180044,
+   "lon": -111.647055,
+   "angle": -40
+  },
+  {
+   "name": "W University Dr",
+   "lat": 35.183759,
+   "lon": -111.658701,
+   "angle": -46
+  },
+  {
+   "name": "E Franklin Ave",
+   "lat": 35.190309,
+   "lon": -111.649205,
+   "angle": 22
+  },
+  {
+   "name": "S Fountaine St",
+   "lat": 35.190983,
+   "lon": -111.64799,
+   "angle": 90
+  },
+  {
+   "name": "W Riordan Rd",
+   "lat": 35.188642,
+   "lon": -111.658748,
+   "angle": 62
+  },
+  {
+   "name": "Ponderosa Place",
+   "lat": 35.184448,
+   "lon": -111.647257,
+   "angle": 31
+  },
+  {
+   "name": "S Leroux St",
+   "lat": 35.195197,
+   "lon": -111.650289,
+   "angle": -69
+  },
+  {
+   "name": "E Benton Ave",
+   "lat": 35.194496,
+   "lon": -111.649468,
+   "angle": 23
+  },
+  {
+   "name": "Mountain View Rd",
+   "lat": 35.188462,
+   "lon": -111.651629,
+   "angle": 1
+  },
+  {
+   "name": "W Benton Ave",
+   "lat": 35.195212,
+   "lon": -111.651698,
+   "angle": 21
+  },
+  {
+   "name": "S Huffer Ln",
+   "lat": 35.174053,
+   "lon": -111.655532,
+   "angle": 53
+  },
+  {
+   "name": "S WC Riles St",
+   "lat": 35.191558,
+   "lon": -111.649473,
+   "angle": -69
+  },
+  {
+   "name": "S WC Riles St",
+   "lat": 35.194577,
+   "lon": -111.648027,
+   "angle": -70
+  },
+  {
+   "name": "E McConnell Dr",
+   "lat": 35.181618,
+   "lon": -111.653837,
+   "angle": -32
+  },
+  {
+   "name": "University Dr",
+   "lat": 35.185116,
+   "lon": -111.656168,
+   "angle": 0
+  },
+  {
+   "name": "S San Francisco St",
+   "lat": 35.182255,
+   "lon": -111.652872,
+   "angle": -90
+  },
+  {
+   "name": "S San Francisco St",
+   "lat": 35.185418,
+   "lon": -111.652915,
+   "angle": -90
+  },
+  {
+   "name": "S O'Leary St",
+   "lat": 35.193834,
+   "lon": -111.647162,
+   "angle": 89
+  },
+  {
+   "name": "S Beaver St",
+   "lat": 35.192303,
+   "lon": -111.652689,
+   "angle": -69
+  },
+  {
+   "name": "E McConnell Dr",
+   "lat": 35.178534,
+   "lon": -111.65889,
+   "angle": -17
+  },
+  {
+   "name": "S Knoles Dr",
+   "lat": 35.183879,
+   "lon": -111.657102,
+   "angle": -90
+  },
+  {
+   "name": "S Knoles Dr",
+   "lat": 35.193385,
+   "lon": -111.656207,
+   "angle": -68
+  },
+  {
+   "name": "E Pine Knoll Dr",
+   "lat": 35.176187,
+   "lon": -111.655469,
+   "angle": -40
+  },
+  {
+   "name": "S O'Leary St",
+   "lat": 35.188823,
+   "lon": -111.647077,
+   "angle": 90
+  }
+ ]
+}

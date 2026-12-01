@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>HS-200 Resource Quest</title>
+  <meta name="description" content="An 8-bit scavenger hunt for NAU student resources. Your progress stays on your device.">
+  <meta name="theme-color" content="#0b1f3a">
+  <meta name="referrer" content="no-referrer">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#app">Skip to content</a>
+
+  <header id="hud" class="hud" hidden>
+    <a href="#/me" class="hud-avatar" aria-label="Your avatar and settings"><canvas id="hud-avatar" width="48" height="48" aria-hidden="true"></canvas></a>
+    <div class="hud-title pixel">RESOURCE<br>QUEST</div>
+    <a href="#/log" id="hud-progress" class="hud-progress" aria-label="Progress"></a>
+  </header>
+
+  <div id="banner" class="banner" hidden></div>
+
+  <main id="app" tabindex="-1"></main>
+
+  <section id="map-wrap" class="map-wrap" hidden aria-label="Campus map">
+    <div id="map" class="map"></div>
+    <div class="map-tools">
+      <button type="button" id="gps-toggle" class="btn btn-small" aria-pressed="false">GPS: Off</button>
+      <button type="button" id="gps-center" class="btn btn-small" hidden>Center on me</button>
+    </div>
+    <p id="gps-status" class="map-status" role="status" hidden></p>
+  </section>
+
+  <div id="sheet" class="sheet" role="dialog" aria-modal="false" aria-labelledby="sheet-title" hidden>
+    <div class="sheet-inner">
+      <button type="button" class="sheet-close btn btn-small" id="sheet-close">Close</button>
+      <div id="sheet-body"></div>
+    </div>
+  </div>
+
+  <nav id="nav" class="nav" aria-label="Main" hidden>
+    <a href="#/map" data-nav="map"><span class="nav-icon" aria-hidden="true">&#9638;</span>Map</a>
+    <a href="#/log" data-nav="log"><span class="nav-icon" aria-hidden="true">&#9776;</span>Quest Log</a>
+    <a href="#/scan" data-nav="scan" class="nav-scan"><span class="nav-icon" aria-hidden="true">&#9635;</span>Scan</a>
+    <a href="#/me" data-nav="me"><span class="nav-icon" aria-hidden="true">&#9787;</span>Me</a>
+  </nav>
+
+  <div id="live" class="sr-only" aria-live="polite"></div>
+
+  <noscript><p class="noscript">Resource Quest needs JavaScript turned on.</p></noscript>
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

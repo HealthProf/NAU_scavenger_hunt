@@ -1,0 +1,314 @@
+#!/usr/bin/env node
+// End-to-end test of the full student + instructor flow in headless Chromium
+// with phone emulation. Needs: print/tokens.json (run tools/make-qr.mjs), and
+// the instructor code passed as INSTRUCTOR_CODE env var. Starts its own server.
+//
+// Usage: INSTRUCTOR_CODE=... ACCESS_CODE=HS200-TRIAL node tests/e2e/run.mjs [--shots dir]
+import { createRequire } from 'node:module';
+import { readFileSync, mkdirSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import assert from 'node:assert/strict';
+
+const require = createRequire(import.meta.url);
+let playwright;
+try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
+const { chromium, devices } = playwright;
+const AxeBuilder = require('@axe-core/playwright').default;
+
+const PORT = 8173;
+const BASE = `http://127.0.0.1:${PORT}/`;
+const ACCESS = process.env.ACCESS_CODE || 'HS200-TRIAL';
+const INSTRUCTOR = process.env.INSTRUCTOR_CODE;
+const shotsIdx = process.argv.indexOf('--shots');
+const SHOTS = shotsIdx > 0 ? process.argv[shotsIdx + 1] : null;
+if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+
+const tokens = JSON.parse(readFileSync('print/tokens.json', 'utf8'));
+const config = JSON.parse(readFileSync('data/config.json', 'utf8'));
+const NAME = 'Pat Lumberjack';
+
+const server = spawn('npx', ['http-server', '-p', String(PORT), '-a', '127.0.0.1', '-c-1', '-s', '.'], { stdio: 'ignore' });
+await new Promise((r) => setTimeout(r, 1500));
+
+const browser = await chromium.launch();
+const phone = { ...devices['iPhone 13'], deviceScaleFactor: 1 };
+delete phone.defaultBrowserType;
+let failures = 0;
+let passes = 0;
+
+async function step(name, fn) {
+  try {
+    await fn();
+    passes++;
+    console.log(`ok - ${name}`);
+  } catch (e) {
+    failures++;
+    console.log(`not ok - ${name}\n   ${String(e.message || e).split('\n').slice(0, 6).join('\n   ')}`);
+  }
+}
+
+async function shot(page, name) {
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: false });
+}
+
+async function axe(page, label) {
+  const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).exclude('.leaflet-container').analyze();
+  const bad = res.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+  assert.equal(bad.length, 0, `${label} axe: ${bad.map((v) => `${v.id} (${v.nodes.length}) ${v.nodes[0]?.target}`).join('; ')}`);
+}
+
+const consoleErrors = [];
+async function newPage(ctxOpts = {}) {
+  const ctx = await browser.newContext({ ...phone, ...ctxOpts });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => consoleErrors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error' && !/favicon|ERR_FILE_NOT_FOUND/.test(m.text())) consoleErrors.push(m.text()); });
+  page.on('dialog', (d) => d.accept());
+  return { ctx, page };
+}
+
+async function onboard(page, { viaUrl } = {}) {
+  await page.goto(viaUrl || BASE);
+  await page.fill('#access', ACCESS);
+  await page.click('#gate-form button[type=submit]');
+  await page.fill('#pname', NAME);
+  await page.click('#setup-form button[type=submit]');
+  await page.click('#protect-ok');
+}
+
+// ---------------------------------------------------------------------------
+const { ctx: c1, page } = await newPage();
+
+await step('gate shows scan notice when opened from a QR link', async () => {
+  await page.goto(`${BASE}#s=${tokens.start}`);
+  await page.waitForSelector('#gate-form');
+  assert.match(await page.textContent('main'), /You opened a Resource Quest QR code/);
+  await shot(page, '01-gate');
+  await axe(page, 'gate');
+});
+
+await step('wrong access code is rejected', async () => {
+  await page.fill('#access', 'WRONG');
+  await page.click('#gate-form button[type=submit]');
+  await page.waitForSelector('#access-err .error');
+});
+
+await step('unlock, create player, avatar editor works', async () => {
+  await page.fill('#access', ACCESS.toLowerCase());
+  await page.click('#gate-form button[type=submit]');
+  await page.waitForSelector('#setup-form');
+  await page.fill('#pname', NAME);
+  await page.click('label.opt:has(input[name=av-hat][value="2"])');
+  await page.click('label.opt:has(input[name=av-skin][value="4"])');
+  await shot(page, '02-setup');
+  await axe(page, 'setup');
+  await page.click('#setup-form button[type=submit]');
+  await page.waitForSelector('#protect-ok');
+  await shot(page, '03-protect');
+  await page.click('#protect-ok');
+});
+
+await step('pending kickoff token applies after setup (QUEST STARTED)', async () => {
+  await page.waitForSelector('.item-get');
+  assert.match(await page.textContent('.item-get'), /QUEST STARTED/);
+  assert.equal((await page.textContent('#hud-progress')).trim(), `1/${config.required.length}`);
+  await shot(page, '04-kickoff-found');
+});
+
+await step('setup checklist renders and saves a check', async () => {
+  await page.click('a[href="#/setup-check"]');
+  await page.waitForSelector('.checklist');
+  await page.check('#chk-browser');
+  await shot(page, '05-setup-check');
+  await axe(page, 'setup check');
+  await page.reload();
+  await page.waitForSelector('.checklist');
+  assert.ok(await page.isChecked('#chk-browser'));
+});
+
+await step('manual code entry marks a resource found', async () => {
+  await page.goto(`${BASE}#/scan`);
+  await page.waitForSelector('#manual-form');
+  await shot(page, '06-scan');
+  const t = tokens.chs;
+  await page.fill('#manual', `${t.slice(0, 4)}-${t.slice(4, 7)}-${t.slice(7)}`.toLowerCase());
+  await page.click('#manual-form button[type=submit]');
+  await page.waitForSelector('.item-get');
+  assert.match(await page.textContent('.item-get'), /ITEM GET/);
+  assert.match(await page.textContent('main'), /Campus Health Services/);
+  await shot(page, '07-found');
+  await axe(page, 'found');
+});
+
+await step('progress persists after reload; re-scan says already found', async () => {
+  await page.goto(`${BASE}#s=${tokens.chs}`);
+  await page.waitForSelector('.item-get');
+  assert.match(await page.textContent('.item-get'), /ALREADY FOUND/);
+  assert.equal((await page.textContent('#hud-progress')).trim(), `2/${config.required.length}`);
+});
+
+await step('bad code shows a clear message', async () => {
+  await page.goto(`${BASE}#s=ZZZZZZZZZZ`);
+  await page.waitForSelector('text=isn\'t active');
+});
+
+await step('quest log lists all stops with text status', async () => {
+  await page.goto(`${BASE}#/log`);
+  await page.waitForSelector('.log-item');
+  const n = await page.locator('.log-item').count();
+  assert.equal(n, JSON.parse(readFileSync('data/locations.json', 'utf8')).locations.length);
+  assert.ok((await page.locator('.status.found').count()) >= 2);
+  await shot(page, '08-log');
+  await axe(page, 'log');
+});
+
+await step('map shows one pin per building and opens a sheet', async () => {
+  await page.goto(`${BASE}#/map`);
+  await page.waitForSelector('.leaflet-tile-loaded');
+  await page.waitForTimeout(400);
+  assert.equal(await page.locator('.pin').count(), 6);
+  assert.ok((await page.locator('.leaflet-tile-loaded').count()) > 0, 'tiles loaded');
+  assert.ok((await page.locator('.street-label').count()) > 0, 'street labels at z16');
+  assert.equal(await page.locator('.map-sign').count(), 0, 'signs hidden below z17');
+  await page.click('.leaflet-control-zoom-in');
+  await page.waitForSelector('.map-sign');
+  assert.equal(await page.locator('.map-sign').count(), 6);
+  await shot(page, '09-map');
+  await page.locator('.leaflet-marker-icon[aria-label^="Health and Learning Center"]').click();
+  await page.waitForSelector('#sheet:not([hidden])');
+  assert.match(await page.textContent('#sheet'), /Disability Resources/);
+  await shot(page, '10-sheet');
+  await page.click('#sheet-close');
+});
+
+let backup;
+await step('backup code export', async () => {
+  await page.goto(`${BASE}#/backup`);
+  backup = await page.inputValue('#backup-code');
+  assert.match(backup, /^NQ1\./);
+  await page.click('#saved');
+  await page.waitForSelector('#backup-msg .success');
+});
+
+await step('backup restores progress in a fresh browser', async () => {
+  const { ctx, page: p2 } = await newPage();
+  await p2.goto(BASE);
+  await p2.fill('#access', ACCESS);
+  await p2.click('#gate-form button[type=submit]');
+  await p2.click('#to-restore');
+  await p2.fill('#restore-code', backup);
+  await p2.click('#restore-form button[type=submit]');
+  await p2.waitForSelector('#restore-msg .success');
+  await p2.waitForSelector('.log-item');
+  assert.equal((await p2.textContent('#hud-progress')).trim(), `2/${config.required.length}`);
+  await ctx.close();
+});
+
+let completion;
+await step('finishing required stops shows certificate with code', async () => {
+  for (const id of config.required) {
+    await page.goto(`${BASE}#s=${tokens[id]}`);
+    await page.waitForSelector('.item-get');
+  }
+  assert.match(await page.textContent('main'), /QUEST COMPLETE/);
+  await page.goto(`${BASE}#/done`);
+  await page.waitForSelector('.cert .vcode');
+  completion = (await page.textContent('.cert .vcode')).trim();
+  assert.equal(completion.length, 8);
+  await shot(page, '11-certificate');
+  await axe(page, 'certificate');
+});
+
+if (INSTRUCTOR) {
+  await step('instructor page verifies the certificate', async () => {
+    const { ctx, page: ip } = await newPage({ viewport: { width: 1100, height: 900 }, isMobile: false, hasTouch: false });
+    await ip.goto(`${BASE}instructor.html`);
+    await ip.fill('#icode', 'nope');
+    await ip.click('#gate button');
+    await ip.waitForSelector('#gate-msg .error');
+    await ip.fill('#icode', INSTRUCTOR);
+    await ip.click('#gate button');
+    await ip.waitForSelector('#tools:not([hidden])');
+    await ip.fill('#v-name', 'pat  lumberjack');
+    await ip.fill('#v-code', completion.toLowerCase());
+    await ip.click('#verify button');
+    await ip.waitForSelector('#v-msg .success');
+    await ip.fill('#v-name', 'Pat Lumberjak');
+    await ip.click('#verify button');
+    await ip.waitForSelector('#v-msg .error');
+    await axe(ip, 'instructor');
+    await ctx.close();
+  });
+}
+
+await step('alternate route: name-bound code unlocks questions', async () => {
+  const { ctx, page: ap } = await newPage();
+  await onboard(ap);
+  await ap.goto(`${BASE}#/alt`);
+  await ap.fill('#alt-code', 'ABC123');
+  await ap.click('#alt-form button');
+  await ap.waitForSelector('#alt-msg .error');
+  const code = await ap.evaluate(async (n) => {
+    const m = await import('./js/hash.js');
+    const cfg = await (await fetch('data/config.json')).json();
+    return m.altUnlockCode(cfg, n);
+  }, NAME);
+  await ap.fill('#alt-code', code);
+  await ap.click('#alt-form button');
+  await ap.waitForSelector('text=Alternate route is');
+  await ap.goto(`${BASE}#/alt/dr`);
+  await ap.waitForSelector('#q-form');
+  await shot(ap, '12-alt-question');
+  await axe(ap, 'alt question');
+  const loc = JSON.parse(readFileSync('data/locations.json', 'utf8')).locations.find((l) => l.id === 'dr');
+  const wrongIdx = loc.altQuestion.answerIndex === 0 ? 1 : 0;
+  await ap.check(`input[name=q][value="${wrongIdx}"]`);
+  await ap.click('#q-form button');
+  await ap.waitForSelector('#q-msg .error');
+  await ap.check(`input[name=q][value="${loc.altQuestion.answerIndex}"]`);
+  await ap.click('#q-form button');
+  await ap.waitForSelector('.item-get');
+  await ctx.close();
+});
+
+await step('GPS (mocked at Health and Learning Center) shows avatar', async () => {
+  const hlc = JSON.parse(readFileSync('data/locations.json', 'utf8')).buildings.find((b) => b.id === 'b25');
+  const { ctx, page: gp } = await newPage({ geolocation: { latitude: hlc.lat, longitude: hlc.lon, accuracy: 12 }, permissions: ['geolocation'] });
+  await onboard(gp);
+  await gp.goto(`${BASE}#/map`);
+  await gp.waitForSelector('.pin');
+  await gp.click('#gps-toggle');
+  await gp.waitForSelector('.me-marker');
+  await gp.waitForSelector('#gps-status:has-text("GPS on")');
+  await shot(gp, '13-gps');
+  await ctx.close();
+});
+
+await step('GPS off-campus says off the map', async () => {
+  const { ctx, page: gp } = await newPage({ geolocation: { latitude: 35.25, longitude: -111.6, accuracy: 10 }, permissions: ['geolocation'] });
+  await onboard(gp);
+  await gp.goto(`${BASE}#/map`);
+  await gp.click('#gps-toggle');
+  await gp.waitForSelector('#gps-status:has-text("off the map")');
+  await ctx.close();
+});
+
+await step('GPS denied shows guidance', async () => {
+  const { ctx, page: gp } = await newPage();
+  await onboard(gp);
+  await gp.goto(`${BASE}#/map`);
+  await gp.click('#gps-toggle');
+  await gp.waitForSelector('#gps-status:has-text("denied")', { timeout: 15000 });
+  assert.equal(await gp.getAttribute('#gps-toggle', 'aria-pressed'), 'false');
+  await ctx.close();
+});
+
+await step('no uncaught page errors', async () => {
+  assert.deepEqual(consoleErrors, []);
+});
+
+await c1.close();
+await browser.close();
+server.kill();
+console.log(`\n${passes} passed, ${failures} failed`);
+process.exit(failures ? 1 : 0);
