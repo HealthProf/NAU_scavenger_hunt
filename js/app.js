@@ -15,6 +15,9 @@ const CATEGORIES = [
   { id: 'career-belonging', label: 'Career and belonging' },
 ];
 
+// Shown on the Me screen and in GPS help so you can confirm a phone has the latest code.
+const APP_VERSION = '2026-12-01.4';
+
 const PRIVACY_TEXT =
   'Your name, avatar, progress, and location stay on this device. This app has no accounts, no analytics, and sends nothing to anyone. Location is optional and never saved. The site is hosted on GitHub Pages, which, like any web host, receives standard connection info (such as IP address) when the page loads. Clearing your browser data or using private browsing erases your progress.';
 
@@ -450,24 +453,25 @@ function setGpsStatus({ kind, text, html }) {
   el.dataset.kind = kind || '';
 }
 
-function gpsHelpHTML() {
+function gpsHelpHTML(detail) {
   const info = browserInfo();
-  const android = `<p><strong>Android (Chrome):</strong></p><ol class="tight">
-      <li>Tap the icon just left of the web address, then <strong>Permissions</strong> (or <strong>Site settings</strong>) and set <strong>Location</strong> to <strong>Allow</strong>. If Chrome stopped asking, choose <strong>Reset permissions</strong> there.</li>
-      <li>Make sure phone location is on: <strong>Settings &gt; Location &gt; Use location</strong>.</li>
-      <li>Make sure Chrome may use it: <strong>Settings &gt; Apps &gt; Chrome &gt; Permissions &gt; Location &gt; Allow</strong>.</li></ol>`;
-  const ios = `<p><strong>iPhone (Safari):</strong></p><ol class="tight">
+  const android = `<p><strong>Android:</strong></p><ol class="tight">
+      <li>Open the <strong>Chrome</strong> app, tap the <strong>&#8942;</strong> menu, then <strong>Settings &gt; Site settings &gt; Location</strong>. Turn location on for sites. If <strong>healthprof.github.io</strong> is listed as blocked, tap it and choose <strong>Allow</strong>. (The Home Screen version of the quest uses these Chrome settings.)</li>
+      <li>Phone location on: <strong>Settings &gt; Location &gt; Use location</strong>.</li>
+      <li>Chrome allowed to use it: <strong>Settings &gt; Apps &gt; Chrome &gt; Permissions &gt; Location &gt; Allow</strong>.</li>
+      <li>Fully close the quest (swipe it away from recent apps) and open it again.</li></ol>`;
+  const ios = `<p><strong>iPhone:</strong></p><ol class="tight">
       <li><strong>Settings &gt; Privacy &amp; Security &gt; Location Services</strong> on, and <strong>Safari Websites</strong> set to <strong>While Using</strong>.</li>
       <li>In Safari, open the page menu in the address bar, choose <strong>Website Settings</strong>, and set <strong>Location</strong> to <strong>Allow</strong> or <strong>Ask</strong>.</li></ol>`;
   const steps = info.isAndroid ? android : info.isIOS ? ios : android + ios;
   return `<p><strong>Location is blocked for this site</strong>, so GPS turned off.</p>
     ${steps}
-    <p class="muted">Steps differ a little between phones. GPS is optional; the map and Quest Log work without it.</p>
+    <p class="muted">GPS is optional; the map and Quest Log work without it.${detail ? ` Browser message: "${esc(detail)}".` : ''} App version ${APP_VERSION}.</p>
     <div class="btn-row"><button type="button" class="btn btn-small btn-primary" id="gps-retry">Try again</button><button type="button" class="btn btn-small" id="gps-help-close">Close</button></div>`;
 }
 
-function showGpsHelp() {
-  setGpsStatus({ kind: 'error', html: gpsHelpHTML() });
+function showGpsHelp(detail) {
+  setGpsStatus({ kind: 'error', html: gpsHelpHTML(detail) });
   $('#gps-retry')?.addEventListener('click', () => turnGpsOn());
   $('#gps-help-close')?.addEventListener('click', () => setGpsStatus({ text: '' }));
 }
@@ -476,7 +480,7 @@ async function turnGpsOn({ auto = false } = {}) {
   if (!gpsSupported() || gpsOn) return;
   const perm = await gpsPermission();
   if (perm === 'denied') {
-    if (!auto) showGpsHelp();
+    if (!auto) showGpsHelp('permission state: denied');
     return;
   }
   if (!auto && !state.gpsExplained && !state.gpsEnabled) {
@@ -491,7 +495,7 @@ async function turnGpsOn({ auto = false } = {}) {
       gpsOn = false;
       stopGps();
       syncGpsButtons();
-      showGpsHelp();
+      showGpsHelp(s.detail);
       return;
     }
     setGpsStatus(s);
@@ -786,6 +790,7 @@ function renderMe() {
         <a class="btn" href="#/privacy">Privacy</a>
       </div>
       <div class="btn-row"><button class="btn btn-danger" id="reset" type="button">Erase all my data</button></div>
+      <p class="muted" id="app-version">App version ${APP_VERSION}</p>
     </div>
   `, { title: 'Me', nav: 'me' });
   wireAvatarEditor(() => {
@@ -1041,7 +1046,22 @@ async function boot() {
   window.addEventListener('storage', () => { state = S.load(); renderChrome(); });
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    // When a new version is published, the new service worker takes over and
+    // the page reloads once so it runs the new code (Home Screen apps can
+    // otherwise keep an old page open for days). Not while scanning.
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloading) return;
+      if (location.hash.startsWith('#/scan')) return;
+      reloading = true;
+      location.reload();
+    });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') reg.update().catch(() => {});
+      });
+    }).catch(() => {});
   }
   route();
 }
