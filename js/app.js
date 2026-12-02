@@ -16,7 +16,7 @@ const CATEGORIES = [
 ];
 
 // Shown on the Me screen and in GPS help so you can confirm a phone has the latest code.
-const APP_VERSION = '2026-12-01.4';
+const APP_VERSION = '2026-12-02.1';
 
 const PRIVACY_TEXT =
   'Your name, avatar, progress, and location stay on this device. This app has no accounts, no analytics, and sends nothing to anyone. Location is optional and never saved. The site is hosted on GitHub Pages, which, like any web host, receives standard connection info (such as IP address) when the page loads. Clearing your browser data or using private browsing erases your progress.';
@@ -453,20 +453,49 @@ function setGpsStatus({ kind, text, html }) {
   el.dataset.kind = kind || '';
 }
 
+// Steps to allow location, specific to the student's browser and phone.
+function gpsSteps(info) {
+  const site = '<strong>healthprof.github.io</strong>';
+  const phoneLoc = '<li>Phone location is on: <strong>Settings &gt; Location &gt; Use location</strong>.</li>';
+  const reload = '<li>Reload the page, tap <strong>GPS</strong>, and choose <strong>Allow</strong> if the browser asks.</li>';
+  const appPerm = (app) => `<li>${app} may use location: phone <strong>Settings &gt; Apps &gt; ${app} &gt; Permissions &gt; Location</strong>, choose <strong>Allow only while using the app</strong>, and turn on <strong>Use precise location</strong>.</li>`;
+  if (info.isIOS) {
+    const app = info.name === 'Safari' || info.name === 'your browser' ? null : info.name;
+    return `<p><strong>iPhone${app ? ` (${app})` : ' (Safari)'}:</strong></p><ol class="tight">
+      <li><strong>Settings &gt; Privacy &amp; Security &gt; Location Services</strong> is on.</li>
+      <li>In that list, ${app ? `<strong>${app}</strong>` : '<strong>Safari Websites</strong>'} is set to <strong>While Using the App</strong> (or <strong>Ask Next Time</strong>).</li>
+      ${app ? '' : '<li>In Safari, open the page menu in the address bar, choose <strong>Website Settings</strong>, and set <strong>Location</strong> to <strong>Allow</strong> or <strong>Ask</strong>.</li>'}
+      ${reload}</ol>`;
+  }
+  if (info.isAndroid && info.name === 'Firefox') {
+    return `<p><strong>Android (Firefox):</strong></p><ol class="tight">
+      ${appPerm('Firefox')}
+      <li>In Firefox, tap the <strong>&#8942;</strong> menu, then <strong>Settings &gt; Site permissions &gt; Location</strong> and choose <strong>Ask to allow</strong>. Then go back to <strong>Site permissions &gt; Exceptions</strong>; if ${site} is listed, tap it and clear its permissions.</li>
+      ${phoneLoc}${reload}</ol>`;
+  }
+  if (info.isAndroid && info.name === 'Samsung Internet') {
+    return `<p><strong>Android (Samsung Internet):</strong></p><ol class="tight">
+      ${appPerm('Samsung Internet')}
+      <li>In Samsung Internet, open the menu, then <strong>Settings &gt; Sites and downloads &gt; Site permissions &gt; Location</strong> (names vary a little by version). If ${site} is blocked, allow or remove it.</li>
+      ${phoneLoc}${reload}</ol>`;
+  }
+  if (info.isAndroid && (info.name === 'Chrome' || info.name === 'Edge')) {
+    return `<p><strong>Android (${info.name}):</strong></p><ol class="tight">
+      ${appPerm(info.name)}
+      <li>In ${info.name}, tap the <strong>&#8942;</strong> or <strong>&#8230;</strong> menu, then <strong>Settings &gt; Site settings</strong> (or <strong>Site permissions</strong>) <strong>&gt; Location</strong>. Turn location on for sites, and if ${site} is blocked, tap it and choose <strong>Allow</strong>.</li>
+      ${phoneLoc}${reload}</ol>`;
+  }
+  return `<p><strong>${info.isAndroid ? 'Android' : 'This device'} (${esc(info.name)}):</strong></p><ol class="tight">
+      ${info.isAndroid ? appPerm('your browser app') : ''}
+      <li>In your browser's settings, find <strong>Site permissions</strong> (or <strong>Privacy</strong>) <strong>&gt; Location</strong>, and allow ${site}.</li>
+      ${info.isAndroid ? phoneLoc : ''}${reload}</ol>`;
+}
+
 function gpsHelpHTML(detail) {
   const info = browserInfo();
-  const android = `<p><strong>Android:</strong></p><ol class="tight">
-      <li>Open the <strong>Chrome</strong> app, tap the <strong>&#8942;</strong> menu, then <strong>Settings &gt; Site settings &gt; Location</strong>. Turn location on for sites. If <strong>healthprof.github.io</strong> is listed as blocked, tap it and choose <strong>Allow</strong>. (The Home Screen version of the quest uses these Chrome settings.)</li>
-      <li>Phone location on: <strong>Settings &gt; Location &gt; Use location</strong>.</li>
-      <li>Chrome allowed to use it: <strong>Settings &gt; Apps &gt; Chrome &gt; Permissions &gt; Location &gt; Allow</strong>.</li>
-      <li>Fully close the quest (swipe it away from recent apps) and open it again.</li></ol>`;
-  const ios = `<p><strong>iPhone:</strong></p><ol class="tight">
-      <li><strong>Settings &gt; Privacy &amp; Security &gt; Location Services</strong> on, and <strong>Safari Websites</strong> set to <strong>While Using</strong>.</li>
-      <li>In Safari, open the page menu in the address bar, choose <strong>Website Settings</strong>, and set <strong>Location</strong> to <strong>Allow</strong> or <strong>Ask</strong>.</li></ol>`;
-  const steps = info.isAndroid ? android : info.isIOS ? ios : android + ios;
-  return `<p><strong>Location is blocked for this site</strong>, so GPS turned off.</p>
-    ${steps}
-    <p class="muted">GPS is optional; the map and Quest Log work without it.${detail ? ` Browser message: "${esc(detail)}".` : ''} App version ${APP_VERSION}.</p>
+  return `<p><strong>Location is blocked</strong>, so GPS turned off. It looks like you are using <strong>${esc(info.name)}</strong> on ${esc(info.device)}.</p>
+    ${gpsSteps(info)}
+    <p class="muted">Quick check: if it still won't work, try opening the quest in a different browser (for example Chrome). GPS is optional; the map and Quest Log work without it.${detail ? ` Browser message: "${esc(detail)}".` : ''} App version ${APP_VERSION}.</p>
     <div class="btn-row"><button type="button" class="btn btn-small btn-primary" id="gps-retry">Try again</button><button type="button" class="btn btn-small" id="gps-help-close">Close</button></div>`;
 }
 
