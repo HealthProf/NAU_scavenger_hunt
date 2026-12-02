@@ -327,6 +327,30 @@ await step('GPS falls back to normal accuracy when high accuracy fails', async (
   await ctx.close();
 });
 
+await step('blocked-location help matches the browser (Firefox and Chrome on Android)', async () => {
+  const cases = [
+    { ua: 'Mozilla/5.0 (Android 14; Mobile; rv:133.0) Gecko/133.0 Firefox/133.0', expect: 'Android (Firefox)', not: 'Site settings' },
+    { ua: 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36', expect: 'Android (Chrome)', not: 'Exceptions' },
+  ];
+  for (const c of cases) {
+    const android = { ...devices['Pixel 7'], deviceScaleFactor: 1, userAgent: c.ua };
+    delete android.defaultBrowserType;
+    const ctx = await browser.newContext(android);
+    const gp = await ctx.newPage();
+    gp.on('dialog', (d) => d.accept());
+    await onboard(gp);
+    await gp.goto(`${BASE}#/map`);
+    await gp.waitForSelector('.pin');
+    await gp.click('#gps-toggle');
+    await gp.waitForSelector('#gps-status:has-text("Location is blocked")', { timeout: 15000 });
+    const text = await gp.textContent('#gps-status');
+    assert.ok(text.includes(c.expect), `expected "${c.expect}" in help`);
+    assert.ok(!text.includes(c.not), `did not expect "${c.not}" in ${c.expect} help`);
+    if (c.expect.includes('Firefox')) await shot(gp, '15-gps-firefox-help');
+    await ctx.close();
+  }
+});
+
 await step('GPS off-campus says off the map', async () => {
   const { ctx, page: gp } = await newPage({ geolocation: { latitude: 35.25, longitude: -111.6, accuracy: 10 }, permissions: ['geolocation'] });
   await onboard(gp);
