@@ -263,3 +263,6 @@ summary { font-weight: 700; cursor: pointer; min-height: 32px; }
 .map-status p { margin: 0 0 8px; }
 .map-status ol { margin: 0 0 8px; padding-left: 20px; }
 .map-status .btn-row { margin: 8px 0 0; }
+
+/* Information-only stops (no QR code) */
+.info-mark { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 3px solid var(--blue); color: var(--blue); font-size: 16px; }

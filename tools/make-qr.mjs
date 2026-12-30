@@ -31,15 +31,17 @@ mkdirSync('print', { recursive: true });
 
 let tokens = existsSync(TOKENS) ? JSON.parse(readFileSync(TOKENS, 'utf8')) : {};
 const reprint = !!arg('reprint');
+// Information-only stops have no code, and the professor task uses add-professor.mjs.
+const coded = data.locations.filter((l) => !l.noQr && l.kind !== 'task');
 const only = typeof arg('only') === 'string' ? arg('only').split(',').map((s) => s.trim()) : null;
 
 if (!reprint) {
-  for (const loc of data.locations) {
+  for (const loc of coded) {
     if (only && !only.includes(loc.id)) continue;
     tokens[loc.id] = randomToken(10);
   }
 }
-for (const loc of data.locations) {
+for (const loc of coded) {
   if (!tokens[loc.id]) {
     console.error(`No token for "${loc.id}". Run without --reprint first.`);
     process.exit(1);
@@ -67,7 +69,7 @@ body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, san
 
 // ---- Signs ---------------------------------------------------------------
 const signs = [];
-for (const loc of data.locations) {
+for (const loc of coded) {
   if (loc.kind === 'kickoff') continue;
   const b = buildings[loc.buildingId] || {};
   signs.push(`

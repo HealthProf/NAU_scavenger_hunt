@@ -100,10 +100,10 @@ export function setPins(groups, onSelect) {
     const b = g.building;
     if (b.lat == null || b.lon == null) continue;
     const allFound = g.total > 0 && g.foundCount === g.total;
-    const label = `${b.name}: ${g.foundCount} of ${g.total} found`;
+    const label = g.total ? `${b.name}: ${g.foundCount} of ${g.total} found` : `${b.name}: information only, no QR code`;
     const icon = L.divIcon({
       className: '',
-      html: `<div class="pin ${allFound ? 'all-found' : ''}">${allFound ? chestOpen() : chestClosed()}<span class="badge">${g.foundCount}/${g.total}</span></div>`,
+      html: `<div class="pin ${allFound ? 'all-found' : ''}">${allFound ? chestOpen() : chestClosed()}<span class="badge">${g.total ? `${g.foundCount}/${g.total}` : 'info'}</span></div>`,
       iconSize: [40, 40],
       iconAnchor: [20, 36],
     });

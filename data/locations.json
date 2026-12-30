@@ -1,5 +1,5 @@
 {
-  "_note": "Resource facts researched on nau.edu on 2026-12-01. Confirm each with the office before printing signs. lat/lon are building centroids taken from OpenStreetMap (see tools/fetch-osm.mjs); tokenHash values are written by tools/make-qr.mjs.",
+  "_note": "Resource facts researched on nau.edu; see verifiedOn for each entry. Confirm each with the office before printing signs. Building lat/lon are centroids from OpenStreetMap (see tools/fetch-osm.mjs); outdoor stops are placed by hand. tokenHash values are written by tools/make-qr.mjs (null = no QR code made yet). \"noQr\": true marks information-only stops: no QR code, never required, never counted.",
   "buildings": [
     {
       "id": "b25",
@@ -31,7 +31,7 @@
     {
       "id": "b30",
       "number": "30",
-      "name": "University Union / Union Fieldhouse",
+      "name": "University Union Fieldhouse",
       "address": "1050 S Knoles Dr",
       "osmMatch": [
         "University Union Fieldhouse"
@@ -39,7 +39,7 @@
       "lat": 35.189627,
       "lon": -111.655891,
       "osmId": "way/201053722",
-      "sign": "University Union"
+      "sign": "Union Fieldhouse"
     },
     {
       "id": "b42",
@@ -82,6 +82,67 @@
       "lon": -111.656733,
       "osmId": "way/200562044",
       "sign": "Indigenous Futures Ctr"
+    },
+    {
+      "id": "b30u",
+      "number": "30",
+      "name": "University Union",
+      "address": "1050 S Knoles Dr",
+      "osmMatch": [
+        "University Union - Food Services"
+      ],
+      "lat": 35.188827,
+      "lon": -111.655543,
+      "osmId": "way/201053723",
+      "sign": "University Union"
+    },
+    {
+      "id": "b2",
+      "number": "2",
+      "name": "Blome",
+      "address": "523 S Knoles Dr",
+      "osmMatch": [
+        "Blome"
+      ],
+      "lat": 35.193963,
+      "lon": -111.656525,
+      "osmId": "way/202008240",
+      "sign": "Blome"
+    },
+    {
+      "id": "b27",
+      "number": "27",
+      "name": "Eastburn Education",
+      "address": "801 S Knoles Dr",
+      "osmMatch": [
+        "Eastburn Education"
+      ],
+      "lat": 35.191144,
+      "lon": -111.657814,
+      "osmId": "way/201053320",
+      "sign": "Eastburn Education"
+    },
+    {
+      "id": "sslug",
+      "number": null,
+      "name": "SSLUG Garden",
+      "address": "Outdoors, west side of SBS Castro (Building 65), 5 E McConnell Dr",
+      "osmMatch": [],
+      "lat": 35.177963,
+      "lon": -111.65795,
+      "osmId": null,
+      "sign": "SSLUG Garden"
+    },
+    {
+      "id": "truck",
+      "number": null,
+      "name": "JacksShare Food Truck",
+      "address": "Outdoors, parking lot on the east side of the University Union",
+      "osmMatch": [],
+      "lat": 35.18878,
+      "lon": -111.65484,
+      "osmId": null,
+      "sign": "JacksShare Truck"
     }
   ],
   "locations": [
@@ -111,7 +172,7 @@
       "sources": [],
       "verifiedOn": "2026-12-01",
       "needsVerification": false,
-      "tokenHash": "6419b7102c850389b23c09a44a9b69d839aea960b38d1694917576b0b7151ebb"
+      "tokenHash": "91a20a0e31a612d3238917e25c861ba8e024cf6ac60928874d99ff59438c5ed0"
     },
     {
       "id": "chs",
@@ -150,7 +211,7 @@
       "verifiedOn": "2026-12-01",
       "needsVerification": true,
       "verificationNote": "Confirm which door/desk the sign should go on (main CHS entrance suggested).",
-      "tokenHash": "d8cd474afff183730b0de906f802efbe2dfa7a5a28e68e889d1c5b2ee525b2ae"
+      "tokenHash": "4db7ebea095c8a3b251a9c5ca06f3577ea3556b6831be483759b704ffd5595ee"
     },
     {
       "id": "rec",
@@ -184,7 +245,7 @@
       "verifiedOn": "2026-12-01",
       "needsVerification": true,
       "verificationNote": "Confirm sign placement with Campus Recreation front desk.",
-      "tokenHash": "501af57af15862f5ede9b3d76293323f1dcd8538b8ddbd677412281007541a51"
+      "tokenHash": "7e525593025a7ad3da78cd1877a15eca390a535b8f6a25958a343ece89cf0702"
     },
     {
       "id": "dr",
@@ -219,7 +280,7 @@
       ],
       "verifiedOn": "2026-12-01",
       "needsVerification": false,
-      "tokenHash": "976eafefda66bc851e45db361676ff0b8df6109911a2115758267886d2ed3fea"
+      "tokenHash": "c24131a006244ea56f8cd0598a8f7e7b04afc47a9b8afed54ef3f22ee10c0361"
     },
     {
       "id": "lwc",
@@ -256,7 +317,7 @@
       ],
       "verifiedOn": "2026-12-01",
       "needsVerification": false,
-      "tokenHash": "e74fb266bb9ae6a4c62bd595b7e36e8643629727b4225e37ced58e342b403207"
+      "tokenHash": "93379021b64e39ea1b226de945c75bb148f58b460efb181033ff73388acd7ed1"
     },
     {
       "id": "asc",
@@ -291,14 +352,14 @@
       ],
       "verifiedOn": "2026-12-01",
       "needsVerification": false,
-      "tokenHash": "eb8006bae33c8030c72569227c1fc5ff6194255b17d727c81a6fe425609fecbe"
+      "tokenHash": "a5615741af474f8555f7ce782e37f7e977f04a54910279e537025bb7750eca0e"
     },
     {
       "id": "dos",
       "kind": "resource",
       "name": "Dean of Students",
       "category": "basic-needs",
-      "buildingId": "b30",
+      "buildingId": "b30u",
       "room": "Room 104",
       "floor": "1",
       "directions": "University Union (Building 30), Room 104.",
@@ -326,7 +387,7 @@
       ],
       "verifiedOn": "2026-12-01",
       "needsVerification": false,
-      "tokenHash": "f545abe3184d421f66ebf767155b3ed726efbf795f74cec357b636bfa4c16b26"
+      "tokenHash": "693a41425192d698ba0449b0bc8bdc28239558813a85f66c22843ae9b7376ce6"
     },
     {
       "id": "care",
@@ -363,7 +424,7 @@
       "verifiedOn": "2026-12-01",
       "needsVerification": true,
       "verificationNote": "NAU sources conflict on the exact location (Sechrist Hall/Annex vs. older University Union listings). Confirm with the CARE Center before printing.",
-      "tokenHash": "187fae318d039045b357bda2943c4b21cb5c1cb2342884b25aa411ee2c86f323"
+      "tokenHash": "47169c2741e171148e765016c67daf11c52816855d07eedcb37c8aa5c9247d9f"
     },
     {
       "id": "ssc",
@@ -398,7 +459,7 @@
       "verifiedOn": "2026-12-01",
       "needsVerification": true,
       "verificationNote": "Source page may be older; confirm hours and room.",
-      "tokenHash": "1421808a1cc655ff045e164f5a347e7e8f8fa529803422a045f0e4038d9e73ef"
+      "tokenHash": "824d46bf9f555d81acf1a20fa3d85dcf9079772f8c4c976e5241e51b646ef873"
     },
     {
       "id": "career",
@@ -432,8 +493,9 @@
         "https://in.nau.edu/career/the-nau-career-compass-december-2024/"
       ],
       "verifiedOn": "2026-12-01",
-      "needsVerification": false,
-      "tokenHash": "fd9a2018bc96aad4dd1df9767286d9e570775a516f7f0ff785797190113ef646"
+      "needsVerification": true,
+      "tokenHash": "e0a30bc9ddbb92d349b13e2ef9e0b5a5b5b4c1283ee0ab4d3ca69680e102d938",
+      "verificationNote": "NAU sources conflict (checked 2026-12-30): the Career Development page footer says Room 242, Union Fieldhouse; the NAU directory and the Career Closet donation instructions say University Union Room 105. Confirm before printing."
     },
     {
       "id": "cnaif",
@@ -469,7 +531,7 @@
       "verifiedOn": "2026-12-01",
       "needsVerification": true,
       "verificationNote": "Confirm current program names and the best entrance for the sign.",
-      "tokenHash": "f7a8d23614080bcc371ddba0d4a753b88c799ca6430a6d3c30e686dd2f2031f9"
+      "tokenHash": "1faae0bd1623ed908187edcb6060f6e3a9334659a7904df50b70d5f8ee72da69"
     },
     {
       "id": "vets",
@@ -503,7 +565,411 @@
       ],
       "verifiedOn": "2026-12-01",
       "needsVerification": false,
-      "tokenHash": "41a23a599a226b10bca7362aab0229eb9bbde61c3bb844f3790f1829ec6e6d71"
+      "tokenHash": "58b148ebccaee64e0f0d9ddc789e3b53e69c3d12222302fc2e394586128c4a45"
+    },
+    {
+      "kind": "resource",
+      "floor": "",
+      "phone": "928-523-2672",
+      "id": "sslug",
+      "name": "SSLUG Garden",
+      "category": "career-belonging",
+      "buildingId": "sslug",
+      "room": "Outdoor garden, west side of SBS Castro",
+      "directions": "South campus. Look for the garden on the west side of the Raul H. Castro Social and Behavioral Sciences building (Building 65).",
+      "summary": "Students for Sustainable Living and Urban Gardening: the largest gardening opportunity on campus, where volunteers learn to grow food in Flagstaff's short, high-elevation season.",
+      "services": [
+        "Hands-on planting, harvesting, composting, and seed collecting",
+        "Volunteers can harvest from the garden for personal use",
+        "Extra produce goes to a farm table and the Flagstaff Family Food Center"
+      ],
+      "whyItMatters": "Gardening gets you outside, moving, and meeting people, and you can take home fresh food.",
+      "website": "https://in.nau.edu/sslug-garden/",
+      "altQuestion": {
+        "prompt": "What can SSLUG Garden volunteers do with the food they help grow?",
+        "choices": [
+          "Harvest some for personal use",
+          "Sell it at the Bookstore",
+          "Nothing; it is only for research"
+        ],
+        "answerIndex": 0
+      },
+      "sources": [
+        "https://in.nau.edu/sslug-garden/",
+        "https://in.nau.edu/sslug-garden/sslug-garden-contact/",
+        "https://in.nau.edu/green-nau/gardens/"
+      ],
+      "needsVerification": true,
+      "verificationNote": "Pin is on the garden mapped in OpenStreetMap beside SBS Castro, which matches NAU's description. Confirm where an outdoor (weatherproof) sign can go. The phone number is the SBS Dean's Office.",
+      "verifiedOn": "2026-12-30",
+      "tokenHash": "4f24cc33d3d355fb28dfb0ff3bb67c3adf97c04289f43f900a6bee08ef8bc06e"
+    },
+    {
+      "kind": "resource",
+      "floor": "",
+      "phone": "",
+      "id": "jacksshare",
+      "name": "JacksShare Free Food Truck",
+      "category": "basic-needs",
+      "buildingId": "truck",
+      "room": "Parking lot on the east side of the University Union (pin is approximate)",
+      "directions": "The truck is only there at set times (in fall 2026: Tuesday 2-3 p.m., Wednesday 2:30-3:30 p.m., Thursday 2-3 p.m.). Check the website for the current schedule before you go.",
+      "summary": "A free food truck run by NAU Campus Dining and the student Food Recovery Network. Food that was prepared but never served at the dining halls is packed into fresh single meals for students.",
+      "services": [
+        "Free, balanced meals for any student",
+        "Volunteer shifts for students, faculty, and staff"
+      ],
+      "whyItMatters": "It takes one cost off your plate and keeps good food from going to waste. It is open to all students; no proof of need.",
+      "website": "https://in.nau.edu/dining/sustainability/jacksshare/",
+      "sources": [
+        "https://in.nau.edu/dining/sustainability/jacksshare/",
+        "https://in.nau.edu/news/jacksshare/"
+      ],
+      "needsVerification": true,
+      "verificationNote": "Schedule was published in fall 2026; update the times once spring 2027 is posted. Pin position is approximate.",
+      "verifiedOn": "2026-12-30",
+      "tokenHash": null,
+      "noQr": true
+    },
+    {
+      "kind": "resource",
+      "floor": "",
+      "phone": "928-523-2409",
+      "id": "cie",
+      "name": "Center for International Education (CIE)",
+      "category": "career-belonging",
+      "buildingId": "b2",
+      "room": "Blome, Building 2",
+      "directions": "North campus, 523 S Knoles Dr.",
+      "summary": "NAU's hub for all things international: study abroad, support for international students and scholars, and a US passport office.",
+      "services": [
+        "Education Abroad: 500+ programs in about 75 countries",
+        "International Student and Scholar Services",
+        "US passport applications (by appointment)"
+      ],
+      "whyItMatters": "Study abroad takes planning. Visiting in your first or second year gives you time to fit it into your degree.",
+      "website": "https://in.nau.edu/center-international-education/",
+      "altQuestion": {
+        "prompt": "Which of these can you do at the Center for International Education?",
+        "choices": [
+          "Explore study abroad and apply for a passport",
+          "Pick up a food pantry bag",
+          "Get tutoring in math"
+        ],
+        "answerIndex": 0
+      },
+      "sources": [
+        "https://in.nau.edu/center-international-education/",
+        "https://in.nau.edu/isss/contact/",
+        "https://in.nau.edu/education-abroad/",
+        "https://in.nau.edu/center-international-education/passport-office/",
+        "https://directory.nau.edu/departments?id=11351"
+      ],
+      "needsVerification": false,
+      "verifiedOn": "2026-12-30",
+      "tokenHash": "ffe058bb816d84650eb19af2941e1a72ab543d137679dce93a034d36970a6e35"
+    },
+    {
+      "kind": "resource",
+      "floor": "2",
+      "phone": "928-523-4971",
+      "id": "carecorner",
+      "name": "ASNAU Care Corner (Narcan and Plan B)",
+      "category": "health",
+      "buildingId": "b30u",
+      "room": "Room 206 (inside the ASNAU office)",
+      "directions": "University Union, 2nd floor.",
+      "summary": "A free, student-run community care space in the ASNAU office with harm-reduction items and emergency contraception for undergraduate and graduate students.",
+      "services": [
+        "Narcan (naloxone, which can reverse an opioid overdose)",
+        "Plan B emergency contraception",
+        "Fentanyl test strips",
+        "Thrift Jacks clothing closet"
+      ],
+      "whyItMatters": "Naloxone and emergency contraception both work best when used quickly, so it helps to know where they are before anyone needs them. Supplies are limited and may vary. In an emergency, call 911.",
+      "website": "https://in.nau.edu/asnau/asnau-care-corner/",
+      "altQuestion": {
+        "prompt": "Where on campus is the ASNAU Care Corner?",
+        "choices": [
+          "University Union, Room 206",
+          "Cline Library, Room 240",
+          "Blome, Building 2"
+        ],
+        "answerIndex": 0
+      },
+      "sources": [
+        "https://in.nau.edu/asnau/asnau-care-corner/"
+      ],
+      "needsVerification": true,
+      "verificationNote": "Requested as \"Health Promotion Office\", but the Health Promotion pages checked on 2026-12-30 do not mention Narcan or Plan B; the ASNAU Care Corner page does. Confirm with both offices.",
+      "verifiedOn": "2026-12-30",
+      "tokenHash": "e7e40df1f988bbe81662fbaf5e29325fb4ad2a8522fa4ed1870b628835431cae"
+    },
+    {
+      "kind": "resource",
+      "floor": "2",
+      "phone": "928-523-4971",
+      "id": "asnau",
+      "name": "ASNAU (Student Government)",
+      "category": "career-belonging",
+      "buildingId": "b30u",
+      "room": "Room 206",
+      "directions": "University Union, 2nd floor. Listed hours: Monday to Friday, 9 a.m. to 5 p.m. (Thursday until 4 p.m.) in fall and spring.",
+      "summary": "The Associated Students of Northern Arizona University: your elected student government, representing students to the university, the city, and the Board of Regents.",
+      "services": [
+        "Funding for clubs and individual students",
+        "Free Student Legal Counsel",
+        "Club headquarters with computers and craft supplies",
+        "Concerts, Homecoming carnival, and other events"
+      ],
+      "whyItMatters": "Student fees fund these services, so you are already paying for them. It is also a good first leadership step.",
+      "website": "https://in.nau.edu/asnau/",
+      "altQuestion": {
+        "prompt": "What is ASNAU?",
+        "choices": [
+          "NAU's student government",
+          "A campus dining plan",
+          "The university's registrar"
+        ],
+        "answerIndex": 0
+      },
+      "sources": [
+        "https://in.nau.edu/asnau/",
+        "https://in.nau.edu/asnau/resources/club-headquarters/"
+      ],
+      "needsVerification": false,
+      "verifiedOn": "2026-12-30",
+      "tokenHash": "a1434c241336a43c518d75ad4addfaf29ccb76b7c849b79729f728340a3cb640"
+    },
+    {
+      "kind": "resource",
+      "floor": "2",
+      "phone": "928-523-4971",
+      "id": "legal",
+      "name": "Student Legal Counsel",
+      "category": "basic-needs",
+      "buildingId": "b30u",
+      "room": "Room 206 (ASNAU office)",
+      "directions": "University Union, 2nd floor. Meetings are by appointment only. Check the website for current booking details.",
+      "summary": "A licensed attorney who gives free, confidential advice and referrals to NAU Flagstaff Mountain Campus students.",
+      "services": [
+        "Advice on legal matters such as leases and security deposits",
+        "Referrals to outside attorneys",
+        "Guides for renters and roommate agreements"
+      ],
+      "whyItMatters": "Many students sign their first lease in college. Getting advice early, before a deadline or court date, gives you more options.",
+      "website": "https://in.nau.edu/asnau/resources/student-legal-counsel/",
+      "sources": [
+        "https://in.nau.edu/asnau/resources/student-legal-counsel/"
+      ],
+      "needsVerification": true,
+      "verificationNote": "The NAU page was last edited in June 2022. Confirm the current attorney and booking process. The phone listed is the ASNAU office.",
+      "verifiedOn": "2026-12-30",
+      "tokenHash": null,
+      "noQr": true
+    },
+    {
+      "kind": "resource",
+      "floor": "1",
+      "phone": "928-523-1087",
+      "id": "closet",
+      "name": "NAU Career Closet",
+      "category": "career-belonging",
+      "buildingId": "b30u",
+      "room": "Room 105",
+      "directions": "University Union, 1st floor. Tell Career Development staff you want to visit the closet; no appointment needed.",
+      "summary": "Free donated business and professional clothing for class presentations, interviews, jobs, and career fairs.",
+      "services": [
+        "4 free clothing items per semester",
+        "Unlimited accessories such as shoes, ties, and scarves",
+        "Mock interviews and resume help through Career Development"
+      ],
+      "whyItMatters": "Professional clothes are expensive. You should not have to skip a career fair or interview because of what is in your closet.",
+      "website": "https://in.nau.edu/career/closet/",
+      "altQuestion": {
+        "prompt": "How many clothing items can each student take from the Career Closet per semester?",
+        "choices": [
+          "4",
+          "1",
+          "10"
+        ],
+        "answerIndex": 0
+      },
+      "sources": [
+        "https://in.nau.edu/career/closet/",
+        "https://directory.nau.edu/departments?id=20150"
+      ],
+      "needsVerification": true,
+      "verificationNote": "Room 105 matches the instructor, the donation instructions, and the NAU directory, but the page footer still lists Room 242 (Union Fieldhouse).",
+      "verifiedOn": "2026-12-30",
+      "tokenHash": "ffb0b03909dedc6920d6f6a6c99b7cb28607f256dd6e4c643440d13263f05824"
+    },
+    {
+      "kind": "resource",
+      "floor": "",
+      "phone": "928-523-3560",
+      "id": "axe",
+      "name": "Axe of Service (Center for Service and Volunteerism)",
+      "category": "career-belonging",
+      "buildingId": "b42",
+      "room": "Sechrist Hall, Room 001",
+      "directions": "1200 S Beaver St. Axe of Service itself is online; check the website for the current office location before you visit.",
+      "summary": "Axe of Service is the website where you find volunteer opportunities around Flagstaff and log your hours. It is run by NAU's Center for Service and Volunteerism.",
+      "services": [
+        "Find volunteer events and organizations at axeofservice.nau.edu",
+        "Track your volunteer hours",
+        "AmeriCorps service programs"
+      ],
+      "whyItMatters": "Many health programs and employers look for service experience. Logged hours are easier to report later than hours you try to remember.",
+      "website": "https://in.nau.edu/center-service-volunteerism/axe-of-service/",
+      "sources": [
+        "https://in.nau.edu/center-service-volunteerism/axe-of-service/",
+        "https://in.nau.edu/center-service-volunteerism/csi-contact/"
+      ],
+      "needsVerification": true,
+      "verificationNote": "NAU sources conflict: the Center's own site says Sechrist Hall Room 001; the NAU directory says SBS West (Building 70) Room 6, on south campus.",
+      "verifiedOn": "2026-12-30",
+      "tokenHash": null,
+      "noQr": true
+    },
+    {
+      "kind": "resource",
+      "floor": "1",
+      "phone": "928-523-5656",
+      "id": "colab",
+      "name": "CoLAB Center (Community, Leadership, Alliances, and Belonging)",
+      "category": "career-belonging",
+      "buildingId": "b30",
+      "room": "Union Fieldhouse, 1st floor front desk",
+      "directions": "A second CoLAB space, the Get Involved Lounge, is in University Union Room 104.",
+      "summary": "A hub for clubs, leadership programs, events, and community. Any NAU student can stop by to get connected.",
+      "services": [
+        "Help finding or starting a club (NAU has 400+)",
+        "Leadership programs and events",
+        "Breaking the Binary Clothing Closet: free clothing organized by item, not gender",
+        "Pocket Pantry snacks, printing, and craft supplies"
+      ],
+      "whyItMatters": "A sense of belonging is linked to students staying in school. This is one of the quickest ways to find your people.",
+      "website": "https://in.nau.edu/colab/",
+      "altQuestion": {
+        "prompt": "What does the \"B\" in CoLAB stand for?",
+        "choices": [
+          "Belonging",
+          "Business",
+          "Biology"
+        ],
+        "answerIndex": 0
+      },
+      "sources": [
+        "https://in.nau.edu/colab/",
+        "https://in.nau.edu/colab/colab-resources/",
+        "https://in.nau.edu/colab/get-involved-lounge/",
+        "https://nau.edu/belonging/"
+      ],
+      "needsVerification": false,
+      "verifiedOn": "2026-12-30",
+      "tokenHash": "c3b73bbc2546c10fd1217beb40c23db5802fa2faee1e444c4cd31dce4fd86200"
+    },
+    {
+      "kind": "resource",
+      "floor": "",
+      "phone": "928-523-7135",
+      "id": "practicum",
+      "name": "Counseling Practicum Clinic (College of Education)",
+      "category": "health",
+      "buildingId": "b27",
+      "room": "Room 169",
+      "directions": "Listed hours: Monday to Friday, 8 a.m. to 4 p.m.",
+      "summary": "Free counseling for students and community members, provided by graduate students in Educational Psychology under the supervision of licensed counseling faculty.",
+      "services": [
+        "Free individual and group counseling",
+        "In person or by Zoom"
+      ],
+      "whyItMatters": "It is another free way to get support, in addition to NAU Counseling Services. This clinic is not for emergencies: for a crisis, call or text 988.",
+      "website": "https://in.nau.edu/college-education/labs/",
+      "altQuestion": {
+        "prompt": "Who provides counseling at the Practicum Clinic?",
+        "choices": [
+          "Graduate students supervised by licensed counseling faculty",
+          "Undergraduate volunteers",
+          "An automated chatbot"
+        ],
+        "answerIndex": 0
+      },
+      "sources": [
+        "https://in.nau.edu/college-education/labs/"
+      ],
+      "needsVerification": true,
+      "verificationNote": "Ask the clinic whether a QR sign and student foot traffic are acceptable given client privacy; a sign in the building lobby may be better.",
+      "verifiedOn": "2026-12-30",
+      "tokenHash": "658567a9b91e89b03d35f2201de82a30fe84b41c8c66677ce274f2dedf866a1f"
+    },
+    {
+      "kind": "resource",
+      "floor": "1",
+      "phone": "928-523-6980",
+      "id": "firstgen",
+      "name": "First-Generation Programs",
+      "category": "career-belonging",
+      "buildingId": "b30u",
+      "room": "Room 105",
+      "directions": "University Union, 1st floor.",
+      "summary": "Mentoring, scholarships, and community for students who are among the first in their family to go to college.",
+      "services": [
+        "One-on-one peer mentoring",
+        "First Scholars program and scholarship",
+        "TRIO Student Support Services",
+        "Blavin Bettin Scholars, for students with foster care experience"
+      ],
+      "whyItMatters": "College has a lot of unwritten rules. A mentor who has already figured them out saves you time and stress.",
+      "website": "https://in.nau.edu/first-gen/",
+      "altQuestion": {
+        "prompt": "What does First-Generation Programs offer?",
+        "choices": [
+          "Mentoring and scholarship programs",
+          "Parking permits",
+          "Medical appointments"
+        ],
+        "answerIndex": 0
+      },
+      "sources": [
+        "https://in.nau.edu/first-gen/",
+        "https://in.nau.edu/first-gen/sss/"
+      ],
+      "needsVerification": true,
+      "verificationNote": "Room 105 is also listed for Career Development and the Career Closet. Confirm whether they share a suite and where each sign goes.",
+      "verifiedOn": "2026-12-30",
+      "tokenHash": "cfadcc4f9eaca1c65bc57d0045e1c160e4a9a6791c62746374764a59bed86fc2"
+    },
+    {
+      "kind": "task",
+      "floor": "",
+      "phone": "",
+      "id": "professor",
+      "name": "Find My Professor's Office",
+      "category": "academic",
+      "buildingId": null,
+      "room": "Your professor's office",
+      "directions": "",
+      "summary": "Look up where your professor's office is, go there, and scan the QR code at the door. Any professor who takes part in the quest counts.",
+      "services": [],
+      "whyItMatters": "Finding the office once makes it much easier to go back when you have a question.",
+      "website": "https://directory.nau.edu/",
+      "altQuestion": {
+        "prompt": "Where can you look up your professor's office?",
+        "choices": [
+          "The course Canvas shell or the NAU directory",
+          "The campus dining website",
+          "The Bookstore receipt"
+        ],
+        "answerIndex": 0
+      },
+      "sources": [
+        "https://directory.nau.edu/"
+      ],
+      "needsVerification": false,
+      "verifiedOn": "2026-12-30",
+      "tokenHash": null
     }
   ]
 }
