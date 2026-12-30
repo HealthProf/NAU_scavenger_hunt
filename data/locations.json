@@ -431,7 +431,7 @@
         "Registrar (enrollment, transcripts) and residency questions"
       ],
       "whyItMatters": "Financial and registration issues are common reasons students stop out. Fixing them early, in person, is often fastest.",
-      "website": "https://in.nau.edu/student-service-center",
+      "website": "https://in.nau.edu/campus-services-and-activities/",
       "phone": "928-523-9501",
       "altQuestion": {
         "prompt": "Which of these can the Student Service Center help you with?",
@@ -447,7 +447,7 @@
       ],
       "verifiedOn": "2026-12-01",
       "needsVerification": true,
-      "verificationNote": "Source page may be older; confirm hours and room.",
+      "verificationNote": "The office's own page (in.nau.edu/student-service-center) returned Page not found on 2026-12-30. The website link was set by the instructor to Campus Services and Activities, a different department (dining, bookstore, unions). Confirm the correct page, hours, and room with the office.",
       "tokenHash": "824d46bf9f555d81acf1a20fa3d85dcf9079772f8c4c976e5241e51b646ef873"
     },
     {

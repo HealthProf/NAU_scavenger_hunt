@@ -16,7 +16,7 @@ const CATEGORIES = [
 ];
 
 // Shown on the Me screen and in GPS help so you can confirm a phone has the latest code.
-const APP_VERSION = '2026-12-30.3';
+const APP_VERSION = '2026-12-30.4';
 
 const PRIVACY_TEXT =
   'Your name, avatar, progress, and location stay on this device. This app has no accounts, no analytics, and sends nothing to anyone. Location is optional and never saved. The site is hosted on GitHub Pages, which, like any web host, receives standard connection info (such as IP address) when the page loads. Clearing your browser data or using private browsing erases your progress.';
