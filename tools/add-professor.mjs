@@ -4,13 +4,15 @@
 //
 //   node tools/add-professor.mjs --uid abc123 --office "Building name, Room 123"
 //   node tools/add-professor.mjs --uid abc123 --dry-run   show the facts, write nothing
+//   node tools/add-professor.mjs --uid abc123 --refresh   replace the saved entry with current directory facts
 //   node tools/add-professor.mjs --uid abc123 --rotate    also make a new QR code
 //   node tools/add-professor.mjs --remove abc123
 //   node tools/add-professor.mjs --reprint                rebuild signs only
 //
 // --uid is the NAU user ID in the professor's directory link
-// (directory.nau.edu/person/<uid>). Re-running it refreshes the facts (replacing
-// hand edits) and keeps the same QR code. Ask the professor first.
+// (directory.nau.edu/person/<uid>). Re-running it keeps the saved facts and QR
+// code unless you add --refresh or --rotate. Facts live in the app, not in the
+// QR code, so editing them never means reprinting a sign. Ask the professor first.
 // Behind a proxy, set NODE_USE_ENV_PROXY=1.
 //
 // Writes data/professors.json (hash only), print/professor-tokens.json (raw
@@ -48,11 +50,13 @@ if (uid !== undefined) {
   let rec;
   try { rec = JSON.parse(await res.text()); } catch { fail(`No directory record found for "${uid}".`); }
   if (rec?.uid?.toLowerCase() !== uid.toLowerCase()) fail(`No directory record found for "${uid}".`);
-  const entry = professorEntry(rec, { office: typeof arg('office') === 'string' ? arg('office') : '' });
-  const old = data.professors.find((p) => p.id === entry.id);
+  const pulled = professorEntry(rec, { office: typeof arg('office') === 'string' ? arg('office') : '' });
+  const old = data.professors.find((p) => p.id === pulled.id);
+  const keep = old && !arg('refresh');
+  const entry = keep ? { ...old, office: typeof arg('office') === 'string' ? arg('office') : old.office } : pulled;
   if (!entry.office && old?.office) entry.office = old.office;
   if (!entry.office) console.warn('Note: the directory lists no office for this person. Add one with --office "Building, Room".');
-  entry.pulledOn = new Date().toISOString().slice(0, 10);
+  if (!keep) entry.pulledOn = new Date().toISOString().slice(0, 10);
   if (arg('dry-run')) {
     console.log(JSON.stringify(entry, null, 2));
     process.exit(0);

@@ -28,7 +28,10 @@ const tokens = JSON.parse(readFileSync('print/tokens.json', 'utf8'));
 const config = JSON.parse(readFileSync('data/config.json', 'utf8'));
 const NAME = 'Pat Lumberjack';
 const LOCS = JSON.parse(readFileSync('data/locations.json', 'utf8'));
-const shown = LOCS.locations.filter((l) => !l.draft);
+const shown = LOCS.locations;
+const NEED = config.optionalNeeded || 0;
+const GOAL = config.required.length + NEED;
+const optionalIds = shown.filter((l) => !l.noQr && !config.required.includes(l.id)).map((l) => l.id);
 const pinCount = LOCS.buildings.filter((b) => shown.some((l) => l.buildingId === b.id)).length;
 
 // A made-up professor, so this test does not depend on who has signed up.
@@ -124,7 +127,7 @@ await step('unlock, create player, avatar editor works', async () => {
 await step('pending kickoff token applies after setup (QUEST STARTED)', async () => {
   await page.waitForSelector('.item-get');
   assert.match(await page.textContent('.item-get'), /QUEST STARTED/);
-  assert.equal((await page.textContent('#hud-progress')).trim(), `1/${config.required.length}`);
+  assert.equal((await page.textContent('#hud-progress')).trim(), `1/${GOAL}`);
   await shot(page, '04-kickoff-found');
 });
 
@@ -157,7 +160,7 @@ await step('progress persists after reload; re-scan says already found', async (
   await page.goto(`${BASE}#s=${tokens.chs}`);
   await page.waitForSelector('.item-get');
   assert.match(await page.textContent('.item-get'), /ALREADY FOUND/);
-  assert.equal((await page.textContent('#hud-progress')).trim(), `2/${config.required.length}`);
+  assert.equal((await page.textContent('#hud-progress')).trim(), `2/${GOAL}`);
 });
 
 await step('bad code shows a clear message', async () => {
@@ -207,11 +210,22 @@ await step('every map pin can be tapped at zoom 17 (none hidden under another)',
   assert.deepEqual(covered, []);
 });
 
+await step('information-only stops: no scan button, clear note, website link', async () => {
+  for (const l of shown.filter((x) => x.noQr)) {
+    await page.goto(`${BASE}#/info/${l.id}`);
+    await page.waitForSelector(`h1:has-text("${l.name.slice(0, 12)}")`);
+    assert.match(await page.textContent('main'), /no QR code[\s\S]*nothing to scan here[\s\S]*does not count/i);
+    assert.equal(await page.locator('main a[href="#/scan"], main a[href^="#/alt/"]').count(), 0);
+    assert.ok(await page.locator(`main a[href="${l.website}"]`).count());
+  }
+  await shot(page, '18-info-only');
+  await axe(page, 'info only');
+});
+
 await step('stops without a building number read correctly', async () => {
   await page.goto(`${BASE}#/info/sslug`);
   await page.waitForSelector('h1:has-text("SSLUG")');
   assert.doesNotMatch(await page.textContent('main'), /null|undefined/);
-  assert.ok(!shown.some((l) => l.id === 'lgbtqa'), 'draft stop is hidden');
 });
 
 await step('professor task: map button, instructions, facts locked until scanned', async () => {
@@ -263,22 +277,36 @@ await step('backup restores progress in a fresh browser', async () => {
   await p2.click('#restore-form button[type=submit]');
   await p2.waitForSelector('#restore-msg .success');
   await p2.waitForSelector('.log-item:has-text("Offices found: Robin Pine")');
-  assert.equal((await p2.textContent('#hud-progress')).trim(), `2/${config.required.length}`);
+  assert.equal((await p2.textContent('#hud-progress')).trim(), `${config.required.includes('professor') ? 3 : 2}/${GOAL}`);
   await ctx.close();
 });
 
 let completion;
 await step('finishing required stops shows certificate with code', async () => {
-  for (const id of config.required) {
-    await page.goto(`${BASE}#s=${tokens[id]}`);
-    await page.waitForSelector('.item-get');
+  const visit = async (id) => {
+    const name = id === 'professor' ? PROF.name : shown.find((l) => l.id === id).name;
+    await page.goto(`${BASE}#s=${id === 'professor' ? PROF_TOKEN : tokens[id]}`);
+    await page.waitForSelector(`.item-get:has-text("${name}")`);
+  };
+  for (const id of config.required) await visit(id);
+  const picks = optionalIds.slice(-NEED || optionalIds.length);
+  if (NEED) {
+    // Required alone, or one optional short, must not unlock the certificate.
+    for (const id of picks.slice(0, -1)) await visit(id);
+    await page.goto(`${BASE}#/done`);
+    await page.waitForSelector('text=1 more optional');
+    assert.equal(await page.locator('.cert').count(), 0);
+    await shot(page, '19-almost');
+    await visit(picks.at(-1));
   }
   assert.match(await page.textContent('main'), /QUEST COMPLETE/);
   await page.goto(`${BASE}#/done`);
   await page.waitForSelector('.cert .vcode');
   completion = (await page.textContent('.cert .vcode')).trim();
   assert.equal(completion.length, 8);
-  assert.match(await page.textContent('.cert dl'), /Professor\s*Robin Pine/);
+  const cert = await page.textContent('.cert dl');
+  assert.match(cert, /Professor\s*Robin Pine/);
+  if (NEED) for (const id of picks) assert.ok(cert.includes(shown.find((l) => l.id === id).name), `${id} listed on certificate`);
   await shot(page, '11-certificate');
   await axe(page, 'certificate');
 });

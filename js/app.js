@@ -16,7 +16,7 @@ const CATEGORIES = [
 ];
 
 // Shown on the Me screen and in GPS help so you can confirm a phone has the latest code.
-const APP_VERSION = '2026-12-30.1';
+const APP_VERSION = '2026-12-30.2';
 
 const PRIVACY_TEXT =
   'Your name, avatar, progress, and location stay on this device. This app has no accounts, no analytics, and sends nothing to anyone. Location is optional and never saved. The site is hosted on GitHub Pages, which, like any web host, receives standard connection info (such as IP address) when the page loads. Clearing your browser data or using private browsing erases your progress.';
@@ -68,14 +68,28 @@ async function fetchJSON(url) {
 const required = () => config.required.filter((id) => locById[id]);
 const isFound = (id) => !!state.found[id];
 const requiredFoundCount = () => required().filter(isFound).length;
-const isComplete = () => required().every(isFound);
+// Optional stops: anything scannable that is not required. The certificate needs
+// every required stop plus config.optionalNeeded of these (any ones).
+const optionalNeeded = () => config.optionalNeeded || 0;
+const optionalStops = () => data.locations.filter((l) => !l.noQr && !config.required.includes(l.id));
+const optionalFoundIn = (s) => optionalStops().filter((l) => s.found[l.id]);
+const isCompleteFor = (s) => required().every((id) => !!s.found[id]) && optionalFoundIn(s).length >= optionalNeeded();
+const isComplete = () => isCompleteFor(state);
+const goalTotal = () => required().length + optionalNeeded();
+const goalDone = () => requiredFoundCount() + Math.min(optionalFoundIn(state).length, optionalNeeded());
+function progressText() {
+  const req = `${requiredFoundCount()} of ${required().length} required stops found`;
+  return optionalNeeded() ? `${req}, plus ${optionalFoundIn(state).length} optional (${optionalNeeded()} needed)` : req;
+}
+const OPTIONAL_STATUS = '<span class="status bonus">Optional</span>';
 const resources = () => data.locations.filter((l) => l.kind === 'resource');
 
 function buildingGroups() {
   return data.buildings.map((b) => {
     const locs = resources().filter((l) => l.buildingId === b.id);
-    return { building: b, locations: locs, total: locs.length, foundCount: locs.filter((l) => isFound(l.id)).length };
-  }).filter((g) => g.total > 0);
+    const scannable = locs.filter((l) => !l.noQr);
+    return { building: b, locations: locs, total: scannable.length, foundCount: scannable.filter((l) => isFound(l.id)).length };
+  }).filter((g) => g.locations.length > 0);
 }
 
 function markFound(id, method) {
@@ -129,8 +143,8 @@ function renderChrome() {
   }
   drawAvatar($('#hud-avatar'), state.avatar, 3);
   const p = $('#hud-progress');
-  p.textContent = `${requiredFoundCount()}/${required().length}`;
-  p.setAttribute('aria-label', `${requiredFoundCount()}/${required().length} required stops found. Open Quest Log.`);
+  p.textContent = `${goalDone()}/${goalTotal()}`;
+  p.setAttribute('aria-label', `${goalDone()}/${goalTotal()} found. ${progressText()}. Open Quest Log.`);
 
   const banner = $('#banner');
   const found = Object.keys(state.found).length;
@@ -407,11 +421,24 @@ function extraDirections(loc) {
 }
 
 function locationCardHTML(loc, { compact = false } = {}) {
+  if (loc.noQr) {
+    return `
+    <div class="log-item">
+      <div aria-hidden="true" class="info-mark pixel">i</div>
+      <div>
+        <h3>${esc(loc.name)}</h3>
+        <p><span class="status bonus">Info only: no QR code</span></p>
+        <p><strong>Where:</strong> ${esc(whereText(loc))}</p>
+        ${compact ? '' : `<p>${esc(loc.summary)}</p>`}
+        <div class="btn-row"><a class="btn btn-small" href="#/info/${loc.id}">Details</a><a class="btn btn-small" href="${esc(loc.website)}" target="_blank" rel="noopener noreferrer">Check website</a></div>
+      </div>
+    </div>`;
+  }
   const found = isFound(loc.id);
   const req = required().includes(loc.id);
   const statusHTML = found
     ? `<span class="status found">&#10003; Found ${esc(fmtDate(state.found[loc.id].at))}</span>`
-    : req ? '<span class="status todo">To find</span>' : '<span class="status bonus">Bonus (optional)</span>';
+    : req ? '<span class="status todo">To find</span>' : OPTIONAL_STATUS;
   const action = found ? '' : state.altRoute
     ? `<a class="btn btn-small btn-blue" href="#/alt/${loc.id}">Answer question</a>`
     : loc.kind === 'task'
@@ -439,7 +466,7 @@ function openSheet(group) {
   sheetReturnFocus = document.activeElement;
   $('#sheet-body').innerHTML = `
     <h2 id="sheet-title">${esc(b.name)}</h2>
-    <p class="muted">${b.number ? `Building ${esc(b.number)} &middot; ` : ''}${esc(b.address)} &middot; ${group.foundCount} of ${group.total} found</p>
+    <p class="muted">${b.number ? `Building ${esc(b.number)} &middot; ` : ''}${esc(b.address)} &middot; ${group.total ? `${group.foundCount} of ${group.total} found` : 'Information only'}</p>
     ${group.locations.map((l) => locationCardHTML(l, { compact: true })).join('')}`;
   $('#sheet').hidden = false;
   $('#sheet-close').focus();
@@ -586,8 +613,8 @@ function syncGpsButtons() {
 // Quest Log and info
 
 function renderLog() {
-  const total = required().length;
-  const done = requiredFoundCount();
+  const total = goalTotal();
+  const done = goalDone();
   const groups = CATEGORIES.map((c) => {
     const locs = data.locations.filter((l) => l.category === c.id);
     if (!locs.length) return '';
@@ -595,7 +622,8 @@ function renderLog() {
   }).join('');
   showMain(`
     <h1>Quest Log</h1>
-    <p><strong>${done} of ${total}</strong> required stops found.${isComplete() ? ' <a href="#/done">See your certificate</a>.' : ''}</p>
+    <p><strong>${esc(progressText())}.</strong>${isComplete() ? ' <a href="#/done">See your certificate</a>.' : ''}</p>
+    ${optionalNeeded() ? `<p>To earn your certificate, find every required stop (marked "To find") and any ${optionalNeeded()} optional stops you choose. Info-only stops do not count.</p>` : ''}
     <div class="progress-bar" role="img" aria-label="${done} of ${total} found"><div style="width:${total ? Math.round((100 * done) / total) : 0}%"></div></div>
     ${groups}
   `, { title: 'Quest Log', nav: 'log' });
@@ -620,10 +648,20 @@ function renderInfo(id) {
   const loc = locById[id];
   if (!loc) return renderLog();
   if (loc.kind === 'task') return renderProfessorTask();
+  if (loc.noQr) {
+    showMain(`
+    <h1>${esc(loc.name)}</h1>
+    <p><span class="status bonus">Info only: no QR code</span></p>
+    <div class="note"><strong>There is nothing to scan here,</strong> and it does not count toward your certificate. Details can change, so check the <a href="${esc(loc.website)}" target="_blank" rel="noopener noreferrer">official website</a> before you go.</div>
+    <div class="card">${infoBodyHTML(loc)}</div>
+    <div class="btn-row"><a class="btn" href="#/log">Quest Log</a><a class="btn" href="#/map">Map</a></div>
+  `, { title: loc.name, nav: 'log' });
+    return;
+  }
   const found = isFound(id);
   showMain(`
     <h1>${esc(loc.name)}</h1>
-    <p>${found ? `<span class="status found">&#10003; Found ${esc(fmtDate(state.found[id].at))}</span>` : '<span class="status todo">Not found yet</span>'}</p>
+    <p>${found ? `<span class="status found">&#10003; Found ${esc(fmtDate(state.found[id].at))}</span>` : required().includes(id) ? '<span class="status todo">To find</span>' : OPTIONAL_STATUS}</p>
     <div class="card">${infoBodyHTML(loc)}</div>
     <div class="btn-row">
       ${found ? '' : state.altRoute ? `<a class="btn btn-blue" href="#/alt/${id}">Answer question</a>` : '<a class="btn btn-primary" href="#/scan">Scan QR</a>'}
@@ -679,7 +717,7 @@ function renderProfessorTask() {
   const req = required().includes('professor');
   showMain(`
     <h1>${esc(loc.name)}</h1>
-    <p>${isFound('professor') ? '<span class="status found">&#10003; Found</span>' : req ? '<span class="status todo">To find</span>' : '<span class="status bonus">Bonus (optional)</span>'}</p>
+    <p>${isFound('professor') ? '<span class="status found">&#10003; Found</span>' : req ? '<span class="status todo">To find</span>' : OPTIONAL_STATUS}</p>
     ${professorListHTML()}
     <div class="card">
       <p>This stop is not on the map, because every professor's office is different. Finding it is the quest!</p>
@@ -710,7 +748,7 @@ function renderProfessorFound(idWithQuery) {
       <div class="pixel">${again ? 'ALREADY FOUND!' : 'PROFESSOR FOUND!'}</div>
       <div class="sprite-big">${star()}</div>
       <p style="font-size:20px;font-weight:700;margin:0">${esc(p.name)}</p>
-      <p style="margin:6px 0 0">${requiredFoundCount()} of ${required().length} required stops found</p>
+      <p style="margin:6px 0 0">${esc(progressText())}</p>
     </div>
     <div class="card">
       <h2>Quick facts</h2>
@@ -721,13 +759,13 @@ function renderProfessorFound(idWithQuery) {
         ${p.email ? `<li>Email: <a href="mailto:${esc(p.email)}">${esc(p.email)}</a></li>` : ''}
         ${p.phone ? `<li>Phone: <a href="tel:${esc(p.phone.replace(/[^0-9+]/g, ''))}">${esc(p.phone)}</a></li>` : ''}
         <li><a href="${esc(p.source)}" target="_blank" rel="noopener noreferrer">Full profile in the NAU directory</a></li></ul>
-      <p class="muted">From the public NAU directory${p.pulledOn ? `, ${esc(p.pulledOn)}` : ''}.</p>
+      <p class="muted">From the public NAU directory and the professor${p.pulledOn ? `, ${esc(p.pulledOn)}` : ''}.</p>
     </div>
-    ${isComplete() ? '<div class="card dark"><h2>QUEST COMPLETE!</h2><p>You found every required stop.</p><a class="btn btn-primary" href="#/done">See your certificate</a></div>' : ''}
+    ${isComplete() ? '<div class="card dark"><h2>QUEST COMPLETE!</h2><p>You found everything you need for your certificate.</p><a class="btn btn-primary" href="#/done">See your certificate</a></div>' : ''}
     ${newFinds > 0 ? `<div class="note">Keep your progress safe: <a href="#/backup">update your backup code</a> (${newFinds} new since your last backup).</div>` : ''}
     <div class="btn-row"><a class="btn" href="#/map">Back to map</a><a class="btn" href="#/log">Quest Log</a></div>
   `, { title: again ? 'Already found' : 'Professor found!', nav: 'log' });
-  if (!again) announce(`Found the office of ${p.name}. ${requiredFoundCount()} of ${required().length} found.`);
+  if (!again) announce(`Found the office of ${p.name}. ${progressText()}.`);
 }
 
 function renderScan() {
@@ -807,17 +845,17 @@ function renderFound(idWithQuery) {
       <div class="pixel">${again ? 'ALREADY FOUND!' : kickoff ? 'QUEST STARTED!' : 'ITEM GET!'}</div>
       <div class="sprite-big">${kickoff ? star() : chestOpen()}</div>
       <p style="font-size:20px;font-weight:700;margin:0">${esc(loc.name)}</p>
-      <p style="margin:6px 0 0">${requiredFoundCount()} of ${required().length} required stops found</p>
+      <p style="margin:6px 0 0">${esc(progressText())}</p>
     </div>
     ${kickoff ? `
       <div class="card"><p>${esc(loc.summary)}</p>
       <a class="btn btn-primary btn-block" href="#/setup-check">Run the setup check</a></div>` : `
       <div class="card">${infoBodyHTML(loc)}</div>`}
-    ${isComplete() ? '<div class="card dark"><h2>QUEST COMPLETE!</h2><p>You found every required stop.</p><a class="btn btn-primary" href="#/done">See your certificate</a></div>' : ''}
+    ${isComplete() ? '<div class="card dark"><h2>QUEST COMPLETE!</h2><p>You found everything you need for your certificate.</p><a class="btn btn-primary" href="#/done">See your certificate</a></div>' : ''}
     ${!kickoff && newFinds > 0 ? `<div class="note">Keep your progress safe: <a href="#/backup">update your backup code</a> (${newFinds} new since your last backup).</div>` : ''}
     <div class="btn-row"><a class="btn" href="#/map">Back to map</a><a class="btn" href="#/log">Quest Log</a></div>
   `, { title: again ? 'Already found' : 'Found!' });
-  if (!again) announce(`${kickoff ? 'Quest started' : 'Found'}: ${loc.name}. ${requiredFoundCount()} of ${required().length} found.`);
+  if (!again) announce(`${kickoff ? 'Quest started' : 'Found'}: ${loc.name}. ${progressText()}.`);
 }
 
 // ---------------------------------------------------------------------------
@@ -1008,10 +1046,6 @@ function renderRestore() {
   });
 }
 
-function isCompleteFor(s) {
-  return required().every((id) => !!s.found[id]);
-}
-
 // ---------------------------------------------------------------------------
 // Alternate route
 
@@ -1059,7 +1093,7 @@ function seededOrder(id, n) {
 
 function renderAltQuestion(id) {
   const loc = locById[id];
-  if (!loc || !loc.altQuestion) return renderLog();
+  if (!loc || loc.noQr || !loc.altQuestion) return renderLog();
   if (!state.altRoute) return renderAltUnlock();
   if (isFound(id)) return renderInfo(id);
   const q = loc.altQuestion;
@@ -1099,8 +1133,9 @@ async function renderDone() {
     const left = required().filter((id) => !isFound(id)).map((id) => locById[id]);
     showMain(`
       <h1>Certificate</h1>
-      <div class="card"><p>Your certificate unlocks when you find all ${required().length} required stops. You have ${requiredFoundCount()}.</p>
-      <h3>Still to find</h3><ul class="tight">${left.map((l) => `<li><a href="#/info/${l.id}">${esc(l.name)}</a></li>`).join('')}</ul></div>
+      <div class="card"><p>Your certificate unlocks when you find all ${required().length} required stops${optionalNeeded() ? ` and any ${optionalNeeded()} optional stops` : ''}. So far: ${esc(progressText())}.</p>
+      <h3>Still to find</h3><ul class="tight">${left.map((l) => `<li><a href="#/info/${l.id}">${esc(l.name)}</a></li>`).join('')}
+      ${optionalFoundIn(state).length < optionalNeeded() ? `<li>${optionalNeeded() - optionalFoundIn(state).length} more optional (your choice; see the <a href="#/log">Quest Log</a>)</li>` : ''}</ul></div>
       <a class="btn" href="#/log">Quest Log</a>
     `, { title: 'Certificate', nav: 'me' });
     return;
@@ -1108,6 +1143,7 @@ async function renderDone() {
   const route = state.altRoute ? 'alt' : 'qr';
   const code = await completionCode(config, state.name, route);
   const finds = required().map((id) => locById[id]);
+  const extras = optionalFoundIn(state);
   showMain(`
     <div class="cert">
       <h1>QUEST<br>COMPLETE!</h1>
@@ -1119,13 +1155,14 @@ async function renderDone() {
       <dl>
         <dt>Finished</dt><dd>${esc(fmtDate(state.completedAt))}</dd>
         <dt>Route</dt><dd>${route === 'alt' ? 'Alternate route' : 'Campus QR route'}</dd>
-        <dt>Stops</dt><dd>${finds.length} of ${finds.length}</dd>
+        <dt>Required</dt><dd>${finds.length} of ${finds.length}</dd>
+        ${extras.length ? `<dt>Optional</dt><dd>${extras.map((l) => esc(l.name)).join('; ')}</dd>` : ''}
         ${state.professors.length ? `<dt>Professor</dt><dd>${state.professors.map((p) => esc(p.name)).join(', ')}</dd>` : ''}
       </dl>
     </div>
     <div class="note" style="margin-top:20px"><strong>Take a screenshot of this certificate and upload it to Canvas.</strong></div>
     <details><summary>Stops found</summary><ul class="tight">
-      ${finds.map((l) => `<li>${esc(l.name)}: ${esc(fmtDate(state.found[l.id].at))}${state.found[l.id].method === 'alt' ? ' (alternate)' : ''}</li>`).join('')}
+      ${[...finds, ...extras].map((l) => `<li>${esc(l.name)}: ${esc(fmtDate(state.found[l.id].at))}${state.found[l.id].method === 'alt' ? ' (alternate)' : ''}</li>`).join('')}
     </ul></details>
   `, { title: 'Quest complete', nav: 'me' });
   drawAvatar($('#cert-avatar'), state.avatar, 4);
@@ -1141,7 +1178,6 @@ async function boot() {
     app.innerHTML = `<div class="card"><h1>Could not load</h1><p class="error">The quest data didn't load. Check your connection and refresh. (${esc(e.message)})</p></div>`;
     return;
   }
-  data.locations = data.locations.filter((l) => !l.draft);
   try {
     professors = (await fetchJSON('data/professors.json')).professors;
   } catch {

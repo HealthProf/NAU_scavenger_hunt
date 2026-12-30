@@ -35,7 +35,7 @@ export function professorEntry(rec, { office } = {}) {
 
   const courses = [...(rec.courses || [])].sort((a, b) => Number(b.strm) - Number(a.strm));
   const latest = courses.filter((c) => c.strm === courses[0].strm);
-  add(latest.length ? `Courses (${clean(latest[0].n__term_descr)})` : '',
+  add('Recent courses',
     uniq(latest.map((c) => `${clean(c.subject)} ${clean(c.catalog_nbr)}: ${clean(c.course_title_long || c.course_title)}`)).slice(0, 5).join('; '));
 
   const degrees = (act.degrees || []).filter((d) => d.degree && d.granting_institution)

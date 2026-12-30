@@ -15,6 +15,8 @@ test('config has hashes, salts, and valid required list', () => {
   for (const id of config.required) assert.ok(ids.includes(id), id);
   assert.ok(config.required.includes('start'));
   assert.ok(config.baseUrl.endsWith('/'));
+  const optional = data.locations.filter((l) => l.tokenHash && !config.required.includes(l.id));
+  assert.ok((config.optionalNeeded ?? 0) <= optional.length, 'enough optional stops with QR codes');
 });
 
 test('every location is complete and well formed', () => {
@@ -28,11 +30,14 @@ test('every location is complete and well formed', () => {
     // null = no QR code made yet; fine for optional stops, never for required ones.
     if (l.tokenHash !== null) assert.match(l.tokenHash, /^[0-9a-f]{64}$/, `${l.id} tokenHash`);
     if (config.required.includes(l.id)) {
-      assert.ok(!l.draft, `${l.id} is required but still a draft`);
       if (l.kind === 'task') assert.ok(professors.length > 0, 'professor task is required but no professors are listed (run add-professor.mjs)');
       else assert.ok(l.tokenHash, `${l.id} is required but has no QR code (run make-qr.mjs)`);
     }
-    const q = l.altQuestion;
+    if (l.noQr) {
+      assert.equal(l.tokenHash, null, `${l.id} is information only and must not have a code`);
+      assert.ok(!config.required.includes(l.id), `${l.id} is information only and cannot be required`);
+    }
+    const q = l.noQr ? { prompt: '-', choices: ['-', '-'], answerIndex: 0 } : l.altQuestion;
     assert.ok(q && q.prompt && q.choices.length >= 2 && q.answerIndex < q.choices.length, `${l.id} altQuestion`);
     if (l.kind === 'resource') {
       assert.ok(buildings.has(l.buildingId), `${l.id} building`);

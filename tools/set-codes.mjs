@@ -6,6 +6,7 @@
 //   node tools/set-codes.mjs --access "AXE-TRIAL" --instructor "SECRET-123" --term "Spring 2027"
 //   node tools/set-codes.mjs --required start,chs,lwc,asc
 //   node tools/set-codes.mjs --required all
+//   node tools/set-codes.mjs --optional 3   (certificate also needs any 3 non-required stops)
 //   node tools/set-codes.mjs --new-salts   (invalidates ALL old QR codes, completion codes, alt codes)
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { accessHash, randomSalt } from '../js/hash.js';
@@ -57,17 +58,26 @@ if (typeof base === 'string') config.baseUrl = base.endsWith('/') ? base : base 
 
 const required = arg('required');
 if (typeof required === 'string') {
-  const ids = JSON.parse(readFileSync(LOCATIONS, 'utf8')).locations.filter((l) => !l.draft).map((l) => l.id);
+  const ids = JSON.parse(readFileSync(LOCATIONS, 'utf8')).locations.filter((l) => !l.noQr).map((l) => l.id);
   const list = required === 'all' ? ids : required.split(',').map((s) => s.trim()).filter(Boolean);
   const unknown = list.filter((id) => !ids.includes(id));
   if (unknown.length) {
-    console.error('Unknown location ids:', unknown.join(', '), '\nValid:', ids.join(', '));
+    console.error('Unknown or information-only location ids:', unknown.join(', '), '\nValid:', ids.join(', '));
     process.exit(1);
   }
   if (!list.includes('start')) list.unshift('start');
   config.required = list;
   console.log('Required stops:', list.join(', '));
 }
+
+const optional = arg('optional');
+if (optional !== undefined) config.optionalNeeded = Number(optional);
+const pool = JSON.parse(readFileSync(LOCATIONS, 'utf8')).locations.filter((l) => !l.noQr && !config.required.includes(l.id)).length;
+if (!Number.isInteger(config.optionalNeeded ?? 0) || (config.optionalNeeded ?? 0) < 0 || (config.optionalNeeded ?? 0) > pool) {
+  console.error(`--optional must be a whole number from 0 to ${pool} (the number of optional stops that have QR codes).`);
+  process.exit(1);
+}
+console.log(`Optional stops needed: ${config.optionalNeeded ?? 0} (of ${pool})`);
 
 writeFileSync(CONFIG, JSON.stringify(config, null, 2) + '\n');
 console.log(`Wrote ${CONFIG}`);

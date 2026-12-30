@@ -1,4 +1,36 @@
 {
   "_note": "Professors taking part in the 'Find My Professor's Office' task. Written by tools/add-professor.mjs from the public NAU directory. Add a professor only with their OK. Facts can be edited by hand.",
-  "professors": []
+  "professors": [
+    {
+      "id": "tc2226",
+      "name": "Tim Curry",
+      "pronouns": "he/him",
+      "title": "Lecturer",
+      "department": "Department of Health Sciences",
+      "office": "Student Academic Services (Building 60), Room 482",
+      "email": "Timothy.Curry@nau.edu",
+      "phone": "928-523-8565",
+      "facts": [
+        {
+          "label": "Teaches",
+          "text": "HS 200, HS 300, HS 390W, HS 412, HS 512, and FW 360W"
+        },
+        {
+          "label": "Research",
+          "text": "Works in the Playful Health Technology Lab, which designs and studies playful technology that supports health"
+        },
+        {
+          "label": "Education",
+          "text": "M.S. in Clinical Exercise Physiology, University of Wisconsin La Crosse"
+        },
+        {
+          "label": "Program",
+          "text": "Public Health - Major (BS)"
+        }
+      ],
+      "source": "https://directory.nau.edu/person/tc2226",
+      "pulledOn": "2026-12-30",
+      "tokenHash": "c5d9ea0718558a4fdbdd7235ab06e4e10d559c99265238304cf39ad17cd54d2c"
+    }
+  ]
 }

@@ -18,7 +18,7 @@ test('directory record becomes short facts from the latest term', () => {
   assert.equal(e.phone, '928-555-0100');
   assert.equal(e.office, '');
   assert.deepEqual(e.facts, [
-    { label: 'Courses (Fall 2026)', text: 'HS 200: Healthy Lifestyles' },
+    { label: 'Recent courses', text: 'HS 200: Healthy Lifestyles' },
     { label: 'Education', text: 'M.S. in Biology & Health, Example U' },
   ]);
 });

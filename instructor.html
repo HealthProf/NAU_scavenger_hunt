@@ -48,6 +48,7 @@
           <li>There is no server. A student with web-development skills could compute codes or mark stops found. These codes deter casual misuse only.</li>
           <li>QR photos can be shared. Rotate codes each semester with <code>node tools/make-qr.mjs</code>.</li>
           <li>Required stops this term: <span id="req"></span>.</li>
+          <li>Optional stops also needed: <span id="opt"></span>. The certificate lists which ones the student found. That list, the professor's name, and the finish time are not part of the verification code.</li>
         </ul>
       </div>
     </div>
@@ -60,6 +61,7 @@
     const config = await (await fetch('data/config.json', { cache: 'no-cache' })).json();
     $('#term').textContent = `${config.courseName}, ${config.term}`;
     $('#req').textContent = config.required.join(', ');
+    $('#opt').textContent = config.optionalNeeded || 0;
 
     $('#gate').addEventListener('submit', async (e) => {
       e.preventDefault();

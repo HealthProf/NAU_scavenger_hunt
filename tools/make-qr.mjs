@@ -31,8 +31,8 @@ mkdirSync('print', { recursive: true });
 
 let tokens = existsSync(TOKENS) ? JSON.parse(readFileSync(TOKENS, 'utf8')) : {};
 const reprint = !!arg('reprint');
-// Drafts are not in the app yet, and the professor task uses add-professor.mjs.
-const coded = data.locations.filter((l) => !l.draft && l.kind !== 'task');
+// Information-only stops have no code, and the professor task uses add-professor.mjs.
+const coded = data.locations.filter((l) => !l.noQr && l.kind !== 'task');
 const only = typeof arg('only') === 'string' ? arg('only').split(',').map((s) => s.trim()) : null;
 
 if (!reprint) {
