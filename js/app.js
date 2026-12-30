@@ -16,7 +16,7 @@ const CATEGORIES = [
 ];
 
 // Shown on the Me screen and in GPS help so you can confirm a phone has the latest code.
-const APP_VERSION = '2026-12-02.1';
+const APP_VERSION = '2026-12-30.1';
 
 const PRIVACY_TEXT =
   'Your name, avatar, progress, and location stay on this device. This app has no accounts, no analytics, and sends nothing to anyone. Location is optional and never saved. The site is hosted on GitHub Pages, which, like any web host, receives standard connection info (such as IP address) when the page loads. Clearing your browser data or using private browsing erases your progress.';
@@ -25,6 +25,7 @@ let config = null;
 let data = null;
 let mapMeta = null;
 let mapLabels = null;
+let professors = [];
 let locById = {};
 let buildingById = {};
 let state = S.load();
@@ -204,6 +205,7 @@ async function route() {
     case 'me': return renderMe();
     case 'backup': return renderBackup();
     case 'restore': return renderRestore();
+    case 'professor': return arg ? renderProfessorFound(arg) : renderProfessorTask();
     case 'alt': return arg ? renderAltQuestion(arg) : renderAltUnlock();
     case 'done': return renderDone();
     case 'protect': return renderProtect(false);
@@ -361,7 +363,7 @@ function renderPrivacy() {
   showMain(`
     <h1>Privacy</h1>
     <div class="card"><p>${esc(PRIVACY_TEXT)}</p>
-    <p>What is stored on this device: your name, avatar choices, which stops you found and when, and your setup checklist. Location (GPS) is used live to draw your avatar and is never stored.</p>
+    <p>What is stored on this device: your name, avatar choices, which stops you found and when, which professors' offices you found, and your setup checklist. Location (GPS) is used live to draw your avatar and is never stored.</p>
     <p>Map data &copy; OpenStreetMap contributors, available under the Open Database License.</p></div>
     <a class="btn" href="#/me">Back</a>
   `, { title: 'Privacy', nav: 'me' });
@@ -412,7 +414,10 @@ function locationCardHTML(loc, { compact = false } = {}) {
     : req ? '<span class="status todo">To find</span>' : '<span class="status bonus">Bonus (optional)</span>';
   const action = found ? '' : state.altRoute
     ? `<a class="btn btn-small btn-blue" href="#/alt/${loc.id}">Answer question</a>`
-    : '<a class="btn btn-small btn-primary" href="#/scan">Scan QR</a>';
+    : loc.kind === 'task'
+      ? '<a class="btn btn-small btn-primary" href="#/professor">How to find it</a>'
+      : '<a class="btn btn-small btn-primary" href="#/scan">Scan QR</a>';
+  const details = loc.kind === 'task' ? '#/professor' : `#/info/${loc.id}`;
   return `
     <div class="log-item ${found ? 'is-found' : ''}">
       <div>${found ? chestOpen() : chestClosed()}</div>
@@ -421,7 +426,8 @@ function locationCardHTML(loc, { compact = false } = {}) {
         <p>${statusHTML}</p>
         <p><strong>Where:</strong> ${esc(whereText(loc))}</p>
         ${compact ? '' : `<p>${esc(loc.summary)}</p>`}
-        <div class="btn-row"><a class="btn btn-small" href="#/info/${loc.id}">Details</a>${action}</div>
+        ${loc.kind === 'task' ? professorListHTML() : ''}
+        <div class="btn-row">${loc.kind === 'task' && action && !state.altRoute ? '' : `<a class="btn btn-small" href="${details}">Details</a>`}${action}</div>
       </div>
     </div>`;
 }
@@ -433,7 +439,7 @@ function openSheet(group) {
   sheetReturnFocus = document.activeElement;
   $('#sheet-body').innerHTML = `
     <h2 id="sheet-title">${esc(b.name)}</h2>
-    <p class="muted">Building ${esc(b.number)} &middot; ${esc(b.address)} &middot; ${group.foundCount} of ${group.total} found</p>
+    <p class="muted">${b.number ? `Building ${esc(b.number)} &middot; ` : ''}${esc(b.address)} &middot; ${group.foundCount} of ${group.total} found</p>
     ${group.locations.map((l) => locationCardHTML(l, { compact: true })).join('')}`;
   $('#sheet').hidden = false;
   $('#sheet-close').focus();
@@ -598,7 +604,7 @@ function renderLog() {
 function infoBodyHTML(loc) {
   const b = buildingById[loc.buildingId];
   return `
-    ${b ? `<p><strong>Building:</strong> ${esc(b.name)} (Building ${esc(b.number)}), ${esc(b.address)}</p>` : ''}
+    ${b?.number ? `<p><strong>Building:</strong> ${esc(b.name)} (Building ${esc(b.number)}), ${esc(b.address)}</p>` : ''}
     <p><strong>Where:</strong> ${esc(loc.room)}</p>
     ${extraDirections(loc) ? `<p>${esc(extraDirections(loc))}</p>` : ''}
     <p>${esc(loc.summary)}</p>
@@ -613,6 +619,7 @@ function infoBodyHTML(loc) {
 function renderInfo(id) {
   const loc = locById[id];
   if (!loc) return renderLog();
+  if (loc.kind === 'task') return renderProfessorTask();
   const found = isFound(id);
   showMain(`
     <h1>${esc(loc.name)}</h1>
@@ -630,6 +637,8 @@ function renderInfo(id) {
 
 async function applyToken(token) {
   const h = await tokenHash(config.salts.token, token);
+  const prof = professors.find((p) => p.tokenHash === h);
+  if (prof && locById.professor) return recordProfessor(prof);
   const loc = data.locations.find((l) => l.tokenHash && l.tokenHash === h);
   if (!loc) {
     showMain(`
@@ -642,6 +651,83 @@ async function applyToken(token) {
   }
   const isNew = markFound(loc.id, 'qr');
   go(`#/found/${loc.id}${isNew ? '' : '?again'}`);
+}
+
+// ---------------------------------------------------------------------------
+// "Find My Professor's Office": any participating professor counts. The name is
+// kept on this device so it can be shown on the certificate.
+
+function recordProfessor(prof) {
+  const again = state.professors.some((p) => p.id === prof.id);
+  if (!again) {
+    state.professors.push({ id: prof.id, name: prof.name, at: new Date().toISOString() });
+    save();
+  }
+  markFound('professor', 'qr');
+  go(`#/professor/${prof.id}${again ? '?again' : ''}`);
+}
+
+function professorListHTML() {
+  if (!state.professors.length) return '';
+  return `<p><strong>Offices found:</strong> ${state.professors.map((p) => (professors.some((x) => x.id === p.id)
+    ? `<a href="#/professor/${esc(p.id)}">${esc(p.name)}</a>` : esc(p.name))).join(', ')}</p>`;
+}
+
+function renderProfessorTask() {
+  const loc = locById.professor;
+  if (!loc) return renderLog();
+  const req = required().includes('professor');
+  showMain(`
+    <h1>${esc(loc.name)}</h1>
+    <p>${isFound('professor') ? '<span class="status found">&#10003; Found</span>' : req ? '<span class="status todo">To find</span>' : '<span class="status bonus">Bonus (optional)</span>'}</p>
+    ${professorListHTML()}
+    <div class="card">
+      <p>This stop is not on the map, because every professor's office is different. Finding it is the quest!</p>
+      <ol class="tight">
+        <li><strong>Look it up.</strong> Check your course's <strong>Canvas</strong> shell first (try the syllabus or home page). You can also search your professor's name in the <a href="${esc(loc.website)}" target="_blank" rel="noopener noreferrer">NAU directory</a>, but not every professor lists an office there.</li>
+        <li><strong>Go there.</strong> Note the building and room number. Office hours are a good time to go, so you can say hello.</li>
+        <li><strong>Scan the QR code</strong> at the office to see some quick facts about your professor. Their name will be added to your certificate.</li>
+      </ol>
+      <h3>Why it matters</h3><p>${esc(loc.whyItMatters)}</p>
+    </div>
+    <div class="note">No QR code at the door? Your professor may not be taking part yet. Ask your instructor.</div>
+    <div class="btn-row">
+      ${state.altRoute && !isFound('professor') ? '<a class="btn btn-blue" href="#/alt/professor">Answer question</a>' : '<a class="btn btn-primary" href="#/scan">Scan QR</a>'}
+      <a class="btn" href="#/log">Quest Log</a><a class="btn" href="#/map">Map</a>
+    </div>
+  `, { title: loc.name, nav: 'log' });
+}
+
+function renderProfessorFound(idWithQuery) {
+  const id = idWithQuery.split('?')[0];
+  const p = professors.find((x) => x.id === id);
+  // Facts unlock by scanning, so an unscanned link shows the instructions.
+  if (!p || !state.professors.some((x) => x.id === id)) return renderProfessorTask();
+  const again = /\?again/.test(location.hash);
+  const newFinds = Object.keys(state.found).length - (state.backupFoundCount || 0);
+  showMain(`
+    <div class="item-get">
+      <div class="pixel">${again ? 'ALREADY FOUND!' : 'PROFESSOR FOUND!'}</div>
+      <div class="sprite-big">${star()}</div>
+      <p style="font-size:20px;font-weight:700;margin:0">${esc(p.name)}</p>
+      <p style="margin:6px 0 0">${requiredFoundCount()} of ${required().length} required stops found</p>
+    </div>
+    <div class="card">
+      <h2>Quick facts</h2>
+      <p><strong>${esc(p.title)}</strong>${p.department ? `<br>${esc(p.department)}` : ''}${p.pronouns ? `<br>Pronouns: ${esc(p.pronouns)}` : ''}</p>
+      ${p.facts.map((f) => `<h3>${esc(f.label)}</h3><p>${esc(f.text)}</p>`).join('')}
+      <h3>Contact</h3><ul class="tight">
+        ${p.office ? `<li>Office: ${esc(p.office)}</li>` : ''}
+        ${p.email ? `<li>Email: <a href="mailto:${esc(p.email)}">${esc(p.email)}</a></li>` : ''}
+        ${p.phone ? `<li>Phone: <a href="tel:${esc(p.phone.replace(/[^0-9+]/g, ''))}">${esc(p.phone)}</a></li>` : ''}
+        <li><a href="${esc(p.source)}" target="_blank" rel="noopener noreferrer">Full profile in the NAU directory</a></li></ul>
+      <p class="muted">From the public NAU directory${p.pulledOn ? `, ${esc(p.pulledOn)}` : ''}.</p>
+    </div>
+    ${isComplete() ? '<div class="card dark"><h2>QUEST COMPLETE!</h2><p>You found every required stop.</p><a class="btn btn-primary" href="#/done">See your certificate</a></div>' : ''}
+    ${newFinds > 0 ? `<div class="note">Keep your progress safe: <a href="#/backup">update your backup code</a> (${newFinds} new since your last backup).</div>` : ''}
+    <div class="btn-row"><a class="btn" href="#/map">Back to map</a><a class="btn" href="#/log">Quest Log</a></div>
+  `, { title: again ? 'Already found' : 'Professor found!', nav: 'log' });
+  if (!again) announce(`Found the office of ${p.name}. ${requiredFoundCount()} of ${required().length} found.`);
 }
 
 function renderScan() {
@@ -912,6 +998,7 @@ function renderRestore() {
     if (currentFinds > 0 && !confirm(`This browser already has ${currentFinds} finds. Replace them with the ${Object.keys(next.found).length} finds in the backup code?`)) return;
     // Keep finds from both, so nothing is lost when merging two browsers.
     for (const [id, v] of Object.entries(state.found)) if (!next.found[id]) next.found[id] = v;
+    for (const p of state.professors) if (!next.professors.some((x) => x.id === p.id)) next.professors.push(p);
     next.unlockedAt = state.unlockedAt || next.unlockedAt;
     if (isCompleteFor(next) && !next.completedAt) next.completedAt = new Date().toISOString();
     state = next;
@@ -1033,6 +1120,7 @@ async function renderDone() {
         <dt>Finished</dt><dd>${esc(fmtDate(state.completedAt))}</dd>
         <dt>Route</dt><dd>${route === 'alt' ? 'Alternate route' : 'Campus QR route'}</dd>
         <dt>Stops</dt><dd>${finds.length} of ${finds.length}</dd>
+        ${state.professors.length ? `<dt>Professor</dt><dd>${state.professors.map((p) => esc(p.name)).join(', ')}</dd>` : ''}
       </dl>
     </div>
     <div class="note" style="margin-top:20px"><strong>Take a screenshot of this certificate and upload it to Canvas.</strong></div>
@@ -1052,6 +1140,12 @@ async function boot() {
   } catch (e) {
     app.innerHTML = `<div class="card"><h1>Could not load</h1><p class="error">The quest data didn't load. Check your connection and refresh. (${esc(e.message)})</p></div>`;
     return;
+  }
+  data.locations = data.locations.filter((l) => !l.draft);
+  try {
+    professors = (await fetchJSON('data/professors.json')).professors;
+  } catch {
+    professors = []; // the rest of the quest still works
   }
   try {
     mapMeta = await fetchJSON(config.mapMeta || 'data/map-meta.json');

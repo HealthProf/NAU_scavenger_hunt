@@ -57,7 +57,7 @@ if (typeof base === 'string') config.baseUrl = base.endsWith('/') ? base : base 
 
 const required = arg('required');
 if (typeof required === 'string') {
-  const ids = JSON.parse(readFileSync(LOCATIONS, 'utf8')).locations.map((l) => l.id);
+  const ids = JSON.parse(readFileSync(LOCATIONS, 'utf8')).locations.filter((l) => !l.draft).map((l) => l.id);
   const list = required === 'all' ? ids : required.split(',').map((s) => s.trim()).filter(Boolean);
   const unknown = list.filter((id) => !ids.includes(id));
   if (unknown.length) {

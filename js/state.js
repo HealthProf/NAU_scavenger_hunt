@@ -11,6 +11,7 @@ export function defaultState() {
     name: '',
     avatar: { skin: 2, hairStyle: 1, hairColor: 1, shirt: 0, hat: 0 },
     found: {}, // { [locationId]: { at: ISO string, method: 'qr' | 'alt' } }
+    professors: [], // [{ id, name, at }] offices found; names go on the certificate
     altRoute: false,
     gpsEnabled: false, // student wants GPS on (resumes after reload if the browser still allows it)
     gpsExplained: false,
@@ -46,6 +47,7 @@ export function migrate(raw) {
   const merged = { ...base, ...raw };
   merged.avatar = { ...base.avatar, ...(raw.avatar || {}) };
   merged.found = raw.found && typeof raw.found === 'object' ? { ...raw.found } : {};
+  merged.professors = Array.isArray(raw.professors) ? raw.professors.filter((p) => p && p.id && p.name) : [];
   merged.kickoffChecks = raw.kickoffChecks && typeof raw.kickoffChecks === 'object' ? { ...raw.kickoffChecks } : {};
   merged.version = STATE_VERSION;
   return merged;
@@ -133,6 +135,7 @@ export function exportCode(state) {
     r: state.altRoute ? 1 : 0,
     c: state.completedAt,
     k: state.kickoffChecks,
+    p: (state.professors || []).map((p) => [p.id, p.name, Math.round(Date.parse(p.at) / 60000)]),
   };
   const body = b64urlEncode(JSON.stringify(compact));
   return `${PREFIX}${body}.${checksum(body)}`;
@@ -161,6 +164,10 @@ export function importCode(code) {
   for (const [id, v] of Object.entries(c.f || {})) {
     if (!/^[a-z0-9-]{1,32}$/.test(id) || !Array.isArray(v)) continue;
     state.found[id] = { at: new Date(v[0] * 60000).toISOString(), method: v[1] === 1 ? 'alt' : 'qr' };
+  }
+  for (const p of Array.isArray(c.p) ? c.p : []) {
+    if (!Array.isArray(p) || !/^[a-z0-9-]{1,32}$/.test(p[0]) || typeof p[1] !== 'string' || !Number.isFinite(p[2])) continue;
+    state.professors.push({ id: p[0], name: p[1].slice(0, 80), at: new Date(p[2] * 60000).toISOString() });
   }
   state.altRoute = c.r === 1;
   state.completedAt = c.c || null;

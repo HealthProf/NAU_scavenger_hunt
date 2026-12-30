@@ -2,7 +2,7 @@
 // after the first visit. Network-first so updates arrive whenever online;
 // falls back to the cached copy if the network is slow (> 4 s) or offline.
 // Caches only this site's own files. Bump VERSION when files change.
-const VERSION = 'rq-v6';
+const VERSION = 'rq-v7';
 const SHELL = [
   './',
   'index.html',
@@ -17,6 +17,7 @@ const SHELL = [
   'js/sprites.js',
   'data/config.json',
   'data/locations.json',
+  'data/professors.json',
   'data/map-meta.json',
   'data/map-labels.json',
   'assets/icon.svg',

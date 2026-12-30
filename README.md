@@ -38,11 +38,29 @@ node tools/set-codes.mjs --term "Spring 2027" --access "NEW-COURSE-CODE" --instr
 node tools/make-qr.mjs --access "NEW-COURSE-CODE"
 ```
 
+- **Before making signs,** read the `needsVerification` notes in `data/locations.json`. A stop with `"tokenHash": null` has no QR code yet; it shows in the app as a bonus stop but cannot be scanned until you run `make-qr.mjs`.
 - `--required` takes `all` or a comma list of stop ids (for example `start,chs,lwc,asc`). `start` (the in-class kickoff) is always required.
 - Changing `--term` also changes every completion code, so last semester's certificates won't verify this semester.
 - `make-qr.mjs` writes `print/signs.html` (one letter-size sign per resource), `print/kickoff.html` (projector slide), and `print/tokens.json` (the raw codes). **Keep `tokens.json` somewhere private** (for example, your own drive). With it, `node tools/make-qr.mjs --reprint` rebuilds the pages without changing any codes. To replace one lost sign, `node tools/make-qr.mjs --only chs` changes only that stop.
 - Commit and push the changed `data/config.json` and `data/locations.json` (they hold only hashes), never `print/`.
 - Ask each office for permission before posting a sign, and confirm the room and details listed for them in `data/locations.json` (see "Resource information").
+
+## Find My Professor's Office
+
+This stop has no map pin. Students tap **Find My Professor's Office**, look the office up in Canvas or the NAU directory, and scan the QR code at the door. They see quick facts about the professor, and the professor's name appears on their certificate. Scanning any participating professor counts.
+
+To add a professor (ask them first):
+
+```bash
+node tools/add-professor.mjs --uid abc123 --dry-run                        # preview the facts
+node tools/add-professor.mjs --uid abc123 --office "Building, Room 123"    # add them and make the sign
+```
+
+- The `uid` is the last part of their directory link (`directory.nau.edu/person/abc123`). Facts come from the public NAU directory when you run the command; the app itself never contacts the directory. Behind a proxy, put `NODE_USE_ENV_PROXY=1` in front.
+- Many directory entries list no office or bio. Use `--office`, and edit the `facts` in `data/professors.json` by hand if you like. Re-running the command refreshes the facts, replaces hand edits, and keeps the same QR code.
+- Print `print/professor-signs.html`. Keep `print/professor-tokens.json` private; you need it to reprint. Commit only `data/professors.json`.
+- Professor codes do **not** change when you run `make-qr.mjs` each semester, so door signs can stay up. Use `--rotate` to replace one, or `--remove abc123` to take someone out.
+- The professor's name on the certificate is not part of the verification code, so it cannot be verified.
 
 ## In-class kickoff (about 15 minutes)
 
@@ -60,7 +78,7 @@ Open `instructor.html` on the live site (it is not linked from the app) and ente
 
 ## Resource information
 
-Stops live in `data/locations.json`. Facts were gathered from nau.edu pages on 2026-12-01; each entry lists its `sources` and a `needsVerification` flag with a note. Before printing signs, confirm the location and details with each office. Louie's Cupboard especially: NAU pages disagree on its current location.
+Stops live in `data/locations.json`. Facts were gathered from nau.edu pages on the `verifiedOn` date; each entry lists its `sources` and a `needsVerification` flag with a note. Before printing signs, confirm the location and details with each office. Entries marked `"draft": true` are hidden from the app until you fill them in and remove that line.
 
 To edit a stop, change its text fields (`summary`, `services`, `whyItMatters`, `room`, `directions`, `website`, `phone`, `altQuestion`). Keep alternate-route questions answerable from the stop's own information. To add a stop, copy an existing entry, give it a new `id`, set `buildingId` (add a building if needed), then run `make-qr.mjs --only <new id>` and the map steps below.
 
@@ -84,7 +102,7 @@ INSTRUCTOR_CODE=... npm run e2e                 # end-to-end phone tests + acces
 npm run serve                                   # local preview at http://localhost:8080
 ```
 
-Structure: `index.html` + `js/` (app), `instructor.html`, `css/style.css`, `data/` (config, stops, map metadata), `assets/` (tiles, font, icons), `vendor/` (Leaflet, jsQR), `tools/` (build scripts), `tests/`. The full design and decisions are in `docs/PLAN.md`.
+Structure: `index.html` + `js/` (app), `instructor.html`, `css/style.css`, `data/` (config, stops, professors, map metadata), `assets/` (tiles, font, icons), `vendor/` (Leaflet, jsQR), `tools/` (build scripts), `tests/`. The full design and decisions are in `docs/PLAN.md`.
 
 ## Credits and licenses
 
