@@ -223,8 +223,8 @@ await step('information-only stops: no scan button, clear note, website link', a
 });
 
 await step('stops without a building number read correctly', async () => {
-  await page.goto(`${BASE}#/info/sslug`);
-  await page.waitForSelector('h1:has-text("SSLUG")');
+  await page.goto(`${BASE}#/info/jacksshare`);
+  await page.waitForSelector('h1:has-text("JacksShare")');
   assert.doesNotMatch(await page.textContent('main'), /null|undefined/);
 });
 
