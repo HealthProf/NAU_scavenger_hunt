@@ -123,17 +123,6 @@
       "sign": "Eastburn Education"
     },
     {
-      "id": "sslug",
-      "number": null,
-      "name": "SSLUG Garden",
-      "address": "Outdoors, west side of SBS Castro (Building 65), 5 E McConnell Dr",
-      "osmMatch": [],
-      "lat": 35.177963,
-      "lon": -111.65795,
-      "osmId": null,
-      "sign": "SSLUG Garden"
-    },
-    {
       "id": "truck",
       "number": null,
       "name": "JacksShare Food Truck",
@@ -566,43 +555,6 @@
       "verifiedOn": "2026-12-01",
       "needsVerification": false,
       "tokenHash": "58b148ebccaee64e0f0d9ddc789e3b53e69c3d12222302fc2e394586128c4a45"
-    },
-    {
-      "kind": "resource",
-      "floor": "",
-      "phone": "928-523-2672",
-      "id": "sslug",
-      "name": "SSLUG Garden",
-      "category": "career-belonging",
-      "buildingId": "sslug",
-      "room": "Outdoor garden, west side of SBS Castro",
-      "directions": "South campus. Look for the garden on the west side of the Raul H. Castro Social and Behavioral Sciences building (Building 65).",
-      "summary": "Students for Sustainable Living and Urban Gardening: the largest gardening opportunity on campus, where volunteers learn to grow food in Flagstaff's short, high-elevation season.",
-      "services": [
-        "Hands-on planting, harvesting, composting, and seed collecting",
-        "Volunteers can harvest from the garden for personal use",
-        "Extra produce goes to a farm table and the Flagstaff Family Food Center"
-      ],
-      "whyItMatters": "Gardening gets you outside, moving, and meeting people, and you can take home fresh food.",
-      "website": "https://in.nau.edu/sslug-garden/",
-      "altQuestion": {
-        "prompt": "What can SSLUG Garden volunteers do with the food they help grow?",
-        "choices": [
-          "Harvest some for personal use",
-          "Sell it at the Bookstore",
-          "Nothing; it is only for research"
-        ],
-        "answerIndex": 0
-      },
-      "sources": [
-        "https://in.nau.edu/sslug-garden/",
-        "https://in.nau.edu/sslug-garden/sslug-garden-contact/",
-        "https://in.nau.edu/green-nau/gardens/"
-      ],
-      "needsVerification": true,
-      "verificationNote": "Pin is on the garden mapped in OpenStreetMap beside SBS Castro, which matches NAU's description. Confirm where an outdoor (weatherproof) sign can go. The phone number is the SBS Dean's Office.",
-      "verifiedOn": "2026-12-30",
-      "tokenHash": "4f24cc33d3d355fb28dfb0ff3bb67c3adf97c04289f43f900a6bee08ef8bc06e"
     },
     {
       "kind": "resource",
